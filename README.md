@@ -1,6 +1,6 @@
-# Next Up for Virtual DJ
+# Next Up: what to play next, for Virtual DJ, Serato, Traktor and rekordbox
 
-**A free pop-up that tells you what to play next, while you're playing.** It sits on top of Virtual DJ, watches what you're playing, and shows the best tracks to follow it from **your own library**, with the key, the BPM, why it fits and which folder it's in.
+**A free pop-up that tells you what to play next, while you're playing.** It sits on top of your DJ software, watches what you're playing, and shows the best tracks to follow it from **your own library**, with the key, the BPM, why it fits and which folder it's in.
 
 Free and open source. No account, no subscription, and nothing leaves your computer.
 
@@ -8,14 +8,18 @@ Free and open source. No account, no subscription, and nothing leaves your compu
 
 ## What it does
 
-- **Follows your set live.** Every time a track starts in Virtual DJ, the suggestions update.
+- **Follows your set live.** Every time a track starts, the suggestions update. Works with **Virtual DJ, Serato, Traktor and rekordbox** (see below).
+- **Build, Keep it, or Cool down.** One tap tells it which way you want the floor to go, and the picks follow.
+- **Rate your mixes.** 👍 a transition that worked and it comes up again next time; 👎 one that didn't and you'll never see it suggested again.
+- **Tonight's energy line.** A small graph of how the night has gone so far.
 - **Mixable picks.** Camelot key matching (same key, ±1, mood switch) and BPM within your tempo range, including half and double time.
 - **Your proven transitions.** "You've played this next 6×", taken from your own Virtual DJ history.
 - **Proven or Discover.** Proven shows the floor fillers you rely on. Discover finds good tracks you own but hardly ever play.
 - **Forgotten gems first.** Tracks you've hammered lately drop down; ones you haven't played for months come up.
 - **Where to find it.** It shows the folder and file name, or the streaming service (SoundCloud, TIDAL, Beatport).
 - **Requests / Must Play.** Type in what someone asked for. It jumps up the list the moment it fits the mix.
-- **Prepare list.** Tap **P** and the track lands in a Virtual DJ playlist called *Next Up - Prepare*.
+- **Prepare list.** Tap **P** and the track lands in a playlist called *Next Up - Prepare* (inside Virtual DJ, and as an .m3u in `data/` you can import anywhere).
+- **▶ Playing now.** Tap it to tell Next Up what you've just started, for when your software can't (see rekordbox below).
 - **Not tonight / Never.** Hide a track for the night, or for good. If a "Never" track gets played anyway, the deck turns red.
 - **Clean only**, **tempo slider**, **search**, and a **Booth red** theme for dark booths.
 - **Works on your phone** over the same Wi-Fi.
@@ -27,7 +31,7 @@ Free and open source. No account, no subscription, and nothing leaves your compu
 3. Start it:
    - **Mac:** double-click **Start Next Up.command**. The first time, it builds a small window that floats on top of Virtual DJ.
    - **Windows:** double-click **Start Next Up (Windows).bat**.
-4. Play a track in Virtual DJ.
+4. Play a track. Next Up finds Virtual DJ, Serato, Traktor and rekordbox on its own.
 
 Want to look first? Run `node server.mjs --demo` and open <http://localhost:8787>.
 
@@ -35,27 +39,31 @@ Want to look first? Run `node server.mjs --demo` and open <http://localhost:8787
 
 ## How it finds your stuff
 
-It reads Virtual DJ's own files, read-only:
+It reads your DJ software's own files, read-only, on your own computer:
 
-| What | Where (Mac) | Where (Windows) |
-|---|---|---|
-| Your library, BPM, key, play counts | `~/Library/Application Support/VirtualDJ/database.xml` | `Documents\VirtualDJ\database.xml` |
-| What's playing + your history | `…/VirtualDJ/History/tracklist.txt` | `Documents\VirtualDJ\History\tracklist.txt` |
+| Software | Library, BPM, key | What's playing | Setup |
+|---|---|---|---|
+| **Virtual DJ** | `database.xml` | `History/tracklist.txt` | None |
+| **Serato DJ** | `Music/_Serato_/database V2` | `_Serato_/History/Sessions` (written live) | None |
+| **Traktor** | `Documents/Native Instruments/Traktor…/collection.nml` | **Broadcast** (live) or the History folder | Preferences › Broadcasting: Address `127.0.0.1`, Port `8000`, then switch Broadcast on |
+| **rekordbox** *(beta)* | Your **rekordbox XML** export | Tap **▶ Playing now**, or the optional helper below | File › Export Collection in xml format, save as `Documents/rekordbox/rekordbox.xml` |
 
-External drives with their own `VirtualDJ/database.xml` are included on Mac. Different location? Set `VDJ_HOME` to the folder that holds `database.xml`.
+**rekordbox live history (optional, beta):** rekordbox locks its database. If you have Python, run `pip install pyrekordbox` and follow its one-time setup; Next Up will then use `rekordbox-helper.py` to read your history (rekordbox marks a track as played about a minute in).
 
-The only thing it writes is your Requests, Prepare and Never lists (into `data/`), plus the *Next Up - Prepare* playlist.
+External drives are included on Mac. Somewhere else? Set `VDJ_HOME`, `SERATO_HOME`, `TRAKTOR_HOME` or `REKORDBOX_XML`. Only want one program? Set `NEXTUP_SOFTWARE=serato` (or `vdj`, `traktor`, `rekordbox`).
+
+The only things it writes are your Requests, Prepare, Never and ratings lists (into `data/`), plus the *Next Up - Prepare* playlist.
 
 ## FAQ
 
-**Does it work with Serato / rekordbox / Traktor?** Not yet, only Virtual DJ. If you want to add another one, pull requests are very welcome.
+**Does it work with Serato / rekordbox / Traktor?** Yes. Virtual DJ, Serato and Traktor are fully live. rekordbox is in beta: the library works from its XML export, and you tap ▶ Playing now (or use the optional helper). If you use one of them, we'd love a bug report telling us how it went.
 
 **Does it send my data anywhere?** No. It runs on your own computer, with no accounts and no tracking.
 
-**Why is a track missing BPM or key?** Virtual DJ hasn't analysed it. Run Analyze on that folder.
+**Why is a track missing BPM or key?** Your software hasn't analysed it. Run Analyze on that folder.
 
 ## Contributing
 
-Ideas, bug reports and pull requests are all welcome. Good first ones: Serato history support, energy levels from your own floor ratings, and a Windows always-on-top window.
+Ideas, bug reports and pull requests are all welcome. Good first ones: testing on Serato, Traktor and rekordbox libraries, Engine DJ and djay support, and a Windows always-on-top window.
 
 Made by a pub landlord and DJ in the North East of England, for the booth. MIT licence.

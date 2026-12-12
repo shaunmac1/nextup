@@ -1,7 +1,8 @@
 {
-  "name": "nextup-vdj",
-  "version": "1.0.0",
-  "description": "Free 'what to play next' pop-up for Virtual DJ. Reads your own library and history; nothing leaves your computer.",
+  "name": "nextup-dj",
+  "version": "1.1.0",
+  "description": "Free 'what to play next' pop-up for Virtual DJ, Serato, Traktor and rekordbox. Reads your own library and history; nothing leaves your computer.",
+  "keywords": ["dj", "virtual dj", "serato", "traktor", "rekordbox", "harmonic mixing", "camelot", "next track"],
   "type": "module",
   "bin": { "nextup": "server.mjs" },
   "scripts": { "start": "node server.mjs", "demo": "node server.mjs --demo" },

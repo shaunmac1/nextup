@@ -1,97 +1,78 @@
 #!/usr/bin/env node
-// Next Up: a free "what to play next" pop-up for Virtual DJ.
-// Reads only your own Virtual DJ library and play history. Nothing leaves your computer.
+// Next Up: a free "what to play next" pop-up for Virtual DJ, Serato, Traktor and rekordbox.
+// Reads only your own library and play history. Nothing leaves your computer.
 // MIT licence. https://github.com/shaunmac1/nextup
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { detect, toCam, traktorBroadcast } from './sources.mjs';
 
 const HOME = os.homedir();
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const ANY = process.argv.includes('--any'); // test: use the last night in your history
 const PORT = +(process.env.NEXTUP_PORT || 8787);
 const BOOT = Date.now();
 const DEMO = process.argv.includes('--demo');
 
-// ---------- find Virtual DJ ----------
-const CANDIDATES = [process.env.VDJ_HOME,
-  path.join(HOME, 'Library/Application Support/VirtualDJ'),   // Mac
-  path.join(HOME, 'Documents/VirtualDJ'),                     // Windows + older Mac
-  path.join(HOME, 'OneDrive/Documents/VirtualDJ')].filter(Boolean);
-const VDJ = DEMO ? path.join(HERE, 'demo') : CANDIDATES.find(p => fs.existsSync(path.join(p, 'database.xml')));
-if (!VDJ) { console.log('Could not find your Virtual DJ folder. Set VDJ_HOME to the folder that holds database.xml.'); process.exit(1); }
-const HIST = path.join(VDJ, 'History/tracklist.txt');
+// ---------- find your DJ software ----------
+const SOURCES = detect({ demo: DEMO ? path.join(HERE, 'demo') : null, helper: path.join(HERE, 'rekordbox-helper.py') });
+if (!SOURCES.length) { console.log('Could not find Virtual DJ, Serato, Traktor or rekordbox on this computer.\nSee the README for how to point Next Up at your library.'); process.exit(1); }
+console.log('Found: ' + SOURCES.map(s => s.name).join(', '));
+const VDJ = (SOURCES.find(s => s.name === 'Virtual DJ') || {}).root || null;
 const DATA = path.join(HERE, 'data'); fs.mkdirSync(DATA, { recursive: true });
+const ymdL = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ---------- helpers ----------
-const norm = x => String(x || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const norm = x => String(x || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/\(.*?\)|\[.*?\]/g, '').replace(/\b(feat|ft|featuring)\b.*$/, '').replace(/&/g, 'and')
   .replace(/[^a-z0-9 ]/g, '').trim().replace(/^the /, '').replace(/\s+/g, ' ').trim();
 const keyOf = (a, t) => (norm(a).split(' ')[0] || '') + '|' + norm(String(t).replace(/'/g, '')).replace(/ /g, '');
-const CAM = { Abm:'1A','G#m':'1A',B:'1B',Ebm:'2A','D#m':'2A','F#':'2B',Gb:'2B',Bbm:'3A','A#m':'3A',Db:'3B','C#':'3B',Fm:'4A',Ab:'4B','G#':'4B',Cm:'5A',Eb:'5B','D#':'5B',Gm:'6A',Bb:'6B','A#':'6B',Dm:'7A',F:'7B',Am:'8A',C:'8B',Em:'9A',G:'9B',Bm:'10A',D:'10B','F#m':'11A',Gbm:'11A',A:'11B','C#m':'12A',Dbm:'12A',E:'12B' };
-const unesc = s => String(s || '').replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d));
-const attr = (b, tag, name) => { const m = b.match(new RegExp('<' + tag + '\\b[^>]*?\\s' + name + '="([^"]*)"')); return m ? unesc(m[1]) : ''; };
 const REMIXY = /remix|edit|mix\b|bootleg|rework|mashup|acapella|instrumental|intro|extended|dub|vip/i;
 
-// ---------- library ----------
-let LIB = [], byKey = new Map();
-function fromFilename(p) {
-  let fn = p.split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,4}$/i, '').replace(/^(onlymp3\.to|y2mate\.com|ytmp3\S*)\s*-\s*/i, '').replace(/-[A-Za-z0-9_-]{11}-\d+k-\d+$/, '');
-  const parts = fn.split(/\s+-\s+/).map(s => s.trim()).filter(s => s && !/^\d{1,3}$/.test(s));
-  return parts.length >= 2 ? [parts[parts.length - 2], parts[parts.length - 1]] : ['', parts[0] || ''];
-}
+// ---------- library (all your DJ programs together) ----------
+let LIB = [], byKey = new Map(), EXTRA_LIB = [];
 function loadLibrary() {
-  const dbs = [path.join(VDJ, 'database.xml')];
-  if (!DEMO) for (const root of ['/Volumes']) try { for (const v of fs.readdirSync(root)) { const f = path.join(root, v, 'VirtualDJ/database.xml'); if (fs.existsSync(f)) dbs.push(f); } } catch {}
   const songs = new Map();
-  for (const db of dbs) {
-    let txt = ''; try { txt = fs.readFileSync(db, 'utf8'); } catch { continue; }
-    for (const m of txt.matchAll(/<Song\b[\s\S]*?<\/Song>/g)) {
-      const b = m[0], p = attr(b, 'Song', 'FilePath');
-      let a = attr(b, 'Tags', 'Author'), t = attr(b, 'Tags', 'Title');
-      if (!a || !t) [a, t] = fromFilename(p);
-      if (!t || /\.vdjsample$/i.test(p)) continue;
-      let bpm = null; const raw = parseFloat(attr(b, 'Scan', 'Bpm'));
-      if (raw > 0) bpm = Math.round(raw < 2 ? 60 / raw : raw);
-      const k = keyOf(a, t);
-      const s = { k, a, t, bpm: bpm && bpm > 50 && bpm < 220 ? bpm : null, cam: CAM[attr(b, 'Scan', 'Key') || attr(b, 'Tags', 'Key')] || null,
-        p, local: !/^(netsearch|td|bp)/i.test(p), remix: REMIXY.test(t + ' ' + p.split(/[\\/]/).pop()), genre: attr(b, 'Tags', 'Genre'),
-        plays: +attr(b, 'Infos', 'PlayCount') || 0 };
-      const old = songs.get(k);   // keep one entry per song: prefer the original, local file, analysed
-      if (!old || (old.remix && !s.remix) || (!old.local && s.local) || (!old.bpm && s.bpm)) { if (old) s.plays += old.plays; songs.set(k, s); }
-      else old.plays += s.plays;
-    }
+  const rows = SOURCES.flatMap(src => { try { return src.library(); } catch (e) { console.log(src.name + ' library: ' + e.message); return []; } }).concat(EXTRA_LIB);
+  for (const r of rows) {
+    if (!r.t) continue; const k = keyOf(r.a, r.t);
+    const s = { k, a: r.a, t: r.t, bpm: r.bpm || null, cam: r.cam ? toCam(r.cam) : null, p: r.p || '', local: r.local !== false, remix: REMIXY.test(r.t + ' ' + String(r.p || '').split(/[\\/]/).pop()), genre: r.genre || '', plays: r.plays || 0 };
+    const old = songs.get(k);   // keep one entry per song: prefer the original, local file, analysed
+    if (!old || (old.remix && !s.remix) || (!old.local && s.local) || (!old.bpm && s.bpm)) { if (old) { s.plays += old.plays; s.bpm ||= old.bpm; s.cam ||= old.cam; } songs.set(k, s); }
+    else { old.plays += s.plays; old.bpm ||= s.bpm; old.cam ||= s.cam; }
   }
   LIB = [...songs.values()]; byKey = new Map(LIB.map(s => [s.k, s]));
   console.log(`Library: ${LIB.length} songs (${LIB.filter(s => s.bpm).length} with BPM, ${LIB.filter(s => s.cam).length} with key)`);
 }
 
 // ---------- history: plays, last played, your own transitions ----------
-function parseLine(l) {
-  const m = l.match(/^(\d\d:\d\d) : (.+)$/); if (!m) return null;
-  let x = m[2].replace(/^(onlymp3\.to|y2mate\.com|ytmp3\S*)\s*-\s*/i, '').replace(/-[A-Za-z0-9_-]{11}-\d+k-\d+$/, '').replace(/\((official|lyric)[^)]*\)/ig, '').trim();
-  const i = x.indexOf(' - '); if (i < 0) return null;
-  return { time: m[1], a: x.slice(0, i).trim(), t: x.slice(i + 3).trim() };
+const MANUAL_F = path.join(DATA, 'playing-now.json');
+let MANUAL = (() => { try { return JSON.parse(fs.readFileSync(MANUAL_F, 'utf8')); } catch { return { date: '', plays: [] }; } })();
+let SESSIONS = [], HISTORY = new Map(), OWN = new Map(), histAt = 0;
+function allSessions() {
+  const S = SOURCES.flatMap(src => { try { return src.sessions(); } catch { return []; } });
+  if (MANUAL.plays.length) S.push({ date: MANUAL.date, plays: MANUAL.plays, manual: true });
+  return S;
 }
-let HISTORY = new Map(), OWN = new Map(), histAt = 0;
 function loadHistory() {
-  let txt = ''; try { txt = fs.readFileSync(HIST, 'utf8'); } catch { return; }
-  const H = new Map(), P = new Map(); let date = null, prev = null;
-  for (const l of txt.split(/\r?\n/)) {
-    const h = l.match(/^VirtualDJ History (\d{4})\/(\d{2})\/(\d{2})/); if (h) { date = `${h[1]}-${h[2]}-${h[3]}`; prev = null; continue; }
-    const p = parseLine(l); if (!p) continue;
-    const k = keyOf(p.a, p.t); const o = H.get(k) || { n: 0, last: null }; o.n++; o.last = date; H.set(k, o);
-    if (prev && prev !== k) { const row = P.get(prev) || new Map(); row.set(k, (row.get(k) || 0) + 1); P.set(prev, row); }
-    prev = k;
-  }
+  SESSIONS = allSessions();
+  const H = new Map(), P = new Map();
+  for (const ses of SESSIONS) { let prev = null;
+    for (const p of ses.plays) { const k = keyOf(p.a, p.t); const o = H.get(k) || { n: 0, last: null }; o.n++; if (!o.last || ses.date > o.last) o.last = ses.date; H.set(k, o);
+      if (prev && prev !== k) { const row = P.get(prev) || new Map(); row.set(k, (row.get(k) || 0) + 1); P.set(prev, row); }
+      prev = k; } }
   HISTORY = H; OWN = P; histAt = Date.now();
 }
+// tonight = every play from the most recent night, from whichever program you're using (plus any you tapped "Playing now")
 function tonight() {
-  let txt = ''; try { txt = fs.readFileSync(HIST, 'utf8'); } catch { return { date: null, plays: [] }; }
-  const lines = txt.split(/\r?\n/); let start = -1, date = null;
-  for (let i = lines.length - 1; i >= 0; i--) { const m = lines[i].match(/^VirtualDJ History (\d{4}\/\d{2}\/\d{2})/); if (m) { start = i; date = m[1]; break; } }
-  const plays = []; for (const l of lines.slice(start + 1)) { const p = parseLine(l); if (p) plays.push(p); }
-  return { date, plays };
+  const S = allSessions().filter(s => s.plays.length);
+  if (!S.length) return { date: null, plays: [] };
+  const date = S.map(s => s.date).sort().pop();
+  const plays = S.filter(s => s.date === date).flatMap(s => s.plays.map((p, i) => ({ ...p, _o: i, _m: s.manual ? 1 : 0 })));
+  plays.sort((x, y) => (x.time || '').localeCompare(y.time || '') || x._m - y._m || x._o - y._o);
+  const out = []; for (const p of plays) { const l = out[out.length - 1]; if (!l || keyOf(l.a, l.t) !== keyOf(p.a, p.t)) out.push(p); }
+  return { date, plays: out };
 }
 
 // songs DJs mash together, from your own "A vs B" files
@@ -125,24 +106,26 @@ function where(s) {
 
 // ---------- saved lists ----------
 const F = n => path.join(DATA, n); const rd = (n, d) => { try { return JSON.parse(fs.readFileSync(F(n), 'utf8')); } catch { return d; } };
-let BANS = new Set(rd('never.json', [])), PREP = rd('prepare.json', []), MUST = rd('requests.json', []); const SKIP = new Set();
-const save = () => { fs.writeFileSync(F('never.json'), JSON.stringify([...BANS])); fs.writeFileSync(F('prepare.json'), JSON.stringify(PREP)); fs.writeFileSync(F('requests.json'), JSON.stringify(MUST));
+let BANS = new Set(rd('never.json', [])), PREP = rd('prepare.json', []), MUST = rd('requests.json', []), RATED = rd('rated.json', {}); const SKIP = new Set();
+const save = () => { fs.writeFileSync(F('rated.json'), JSON.stringify(RATED)); fs.writeFileSync(F('never.json'), JSON.stringify([...BANS])); fs.writeFileSync(F('prepare.json'), JSON.stringify(PREP)); fs.writeFileSync(F('requests.json'), JSON.stringify(MUST));
   const lines = ['#EXTM3U']; for (const k of PREP) { const s = byKey.get(k); if (s) lines.push(`#EXTVDJ:<artist>${s.a}</artist><title>${s.t}</title>`, s.p); }
-  try { fs.mkdirSync(path.join(VDJ, 'Playlists'), { recursive: true }); fs.writeFileSync(path.join(VDJ, 'Playlists/Next Up - Prepare.m3u'), lines.join('\n') + '\n'); } catch {} };
+  const m3u = lines.join('\n') + '\n'; try { fs.writeFileSync(path.join(DATA, 'Next Up - Prepare.m3u'), m3u); } catch {}
+  if (VDJ) try { fs.mkdirSync(path.join(VDJ, 'Playlists'), { recursive: true }); fs.writeFileSync(path.join(VDJ, 'Playlists/Next Up - Prepare.m3u'), m3u); } catch {} };
 const flat = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '');
 const findSong = q => { const w = flat(q).split(/\s+/).filter(Boolean); return w.length ? LIB.filter(s => w.every(x => flat(s.a + ' ' + s.t).includes(x))).sort((a, b) => b.plays - a.plays)[0] : null; };
 
 // ---------- the suggestions ----------
-function asSong(a, t) { const k = keyOf(a, t); return byKey.get(k) || { k, a, t, bpm: null, cam: null, genre: '', p: '', local: false, plays: 0, unknown: true }; }
+function asSong(a, t, x = {}) { const k = keyOf(a, t); return byKey.get(k) || { k, a, t, bpm: x.bpm || null, cam: x.cam ? toCam(x.cam) : null, genre: '', p: '', local: false, plays: 0, unknown: !x.bpm }; }
 function state(o = {}) {
-  const n = o.n || 8, tab = o.tab || 'proven', range = o.range || 9, q = (o.q || '').toLowerCase().trim(), clean = !!o.clean;
+  const dir = o.dir || 'keep', n = o.n || 8, tab = o.tab || 'proven', range = o.range || 9, q = (o.q || '').toLowerCase().trim(), clean = !!o.clean;
   if (Date.now() - histAt > 60000) loadHistory();
   const { date, plays } = tonight();
-  const today = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
-  const live = DEMO || date === today;
-  if (!plays.length || !live) return { live, now: null, played: 0, next: [], counts: {}, reqs: [], preps: [] };
+  const today = ymdL();
+  const live = DEMO || ANY || date === today;
+  if (!plays.length || !live) return { live, dir, sources: SOURCES.map(s => s.name), now: null, played: 0, next: [], counts: {}, reqs: [], preps: [],
+    found: q ? LIB.filter(s => (s.a + ' ' + s.t).toLowerCase().includes(q)).sort((a, b) => b.plays - a.plays).slice(0, 8).map(s => ({ k: s.k, a: s.a, t: s.t, bpm: s.bpm, cam: s.cam })) : [] };
   const last = plays[plays.length - 1], prevP = plays[plays.length - 2];
-  const now = asSong(last.a, last.t), played = new Set(plays.map(p => keyOf(p.a, p.t)));
+  const now = asSong(last.a, last.t, last), played = new Set(plays.map(p => keyOf(p.a, p.t)));
   const ownRow = OWN.get(now.k) || new Map(), mashRow = MASH.get(now.k) || new Map();
   const topPlays = LIB.reduce((m, s) => Math.max(m, s.plays + (HISTORY.get(s.k)?.n || 0)), 1);
   let pool = LIB.filter(s => s.k !== now.k && !played.has(s.k) && !SKIP.has(s.k) && !BANS.has(s.k) && !(now.a && norm(s.a) === norm(now.a)));
@@ -154,22 +137,35 @@ function state(o = {}) {
     if (d !== null) { if (d <= .03) { sc += 30; why.push(`${now.bpm}→${s.bpm} BPM, easy blend`); } else if (d <= .06) { sc += 20; why.push(`${now.bpm}→${s.bpm} BPM`); } else sc += 5; }
     if (k !== null) { if (k === 2) { sc += 25; why.push('same key'); } else if (k === 1) { sc += 20; why.push('keys match'); } else sc -= 10; }
     if (now.genre && s.genre && norm(now.genre) === norm(s.genre)) { sc += 10; why.push(s.genre + ' again'); }
-    sc -= 14 * Math.max(0, Math.abs(en(s) - en(now)) - .4);
+    const de = en(s) - en(now), db = now.bpm && s.bpm ? signedBpm(now.bpm, s.bpm) : 0;
+    const clash = k === 0;
+    const L = (db || 0) / 2 - 3 * ((SLOW.test(s.genre) ? 1 : 0) - (SLOW.test(now.genre) ? 1 : 0));   // tempo change drives Build / Cool down; ballads count as a big drop
+    let wrongWay = false;   // when you ask to Build or Cool down, tracks that don't move that way lose most of their pull
+    if (dir === 'up') { if (L < -1) { sc -= 30; wrongWay = true; } else if (L < 1 || clash) { sc -= 12; wrongWay = true; } else { sc += 18 + 1.5 * Math.min(L, 8); why.push('lifts the energy'); } }
+    else if (dir === 'down') { if (L > 1) { sc -= 30; wrongWay = true; } else if (L > -1 || clash) { sc -= 12; wrongWay = true; } else { sc += 18 + 1.5 * Math.min(-L, 8); why.push('brings it down'); } }
+    else sc -= 14 * Math.max(0, Math.abs(de) - .4);
+    const rt = RATED[now.k + '>' + s.k] || 0;
+    if (rt > 0) { sc += 25; why.unshift('you rated this mix 👍'); } else if (rt < 0) sc -= 60;
     const oc = ownRow.get(s.k) || 0, mc = mashRow.get(s.k) || 0;
-    if (oc) { sc += Math.min(35, 15 + 5 * oc); why.unshift(`you've played this next ${oc}×`); }
+    if (oc) { sc += Math.min(35, 15 + 5 * oc) * (wrongWay ? .4 : 1); why.unshift(`you've played this next ${oc}×`); }
     if (mc) { sc += 12; why.unshift('mashed together in your library'); }
     const req = MUST.includes(s.k) && sc > 0; if (req) { sc += 60; why.unshift('REQUEST'); }
     const pop = s.plays + (HISTORY.get(s.k)?.n || 0); const da = daysAgo(s.k);
     const proven = 30 * Math.log1p(pop) / Math.log1p(topPlays) + (da < 21 ? -12 : da < 999 ? 4 : 0);
     return { s, why, oc, mc, req, pop, sc: tab === 'discover' ? sc + (pop <= 1 ? 10 : -30) : sc + proven };
   });
-  const list = scored.filter(x => tab === 'discover' ? x.pop <= 1 : (x.pop >= 2 || x.oc || x.req)).sort((a, b) => b.sc - a.sc).slice(0, n);
+  const seenT = new Set(), baseT = t => flat(String(t).replace(/\(.*?\)|\[.*?\]/g, '').split(' - ').pop()).replace(/ +/g, ' ').trim();
+  const uniq = x => { const b = baseT(x.s.t); if (seenT.has(b)) return false; seenT.add(b); return true; };
+  let list = scored.filter(x => tab === 'discover' ? x.pop <= 1 : (x.pop >= 2 || x.oc || x.req)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n);
+  if (list.length < n) list = list.concat(scored.filter(x => !list.includes(x)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n - list.length));   // new library: top up with the best of the rest
   const out = list.map(x => ({ k: x.s.k, a: x.s.a, t: x.s.t, bpm: x.s.bpm, cam: x.s.cam, dbpm: signedBpm(now.bpm, x.s.bpm), key: keyText(now.cam, x.s.cam), compat: camOk(now.cam, x.s.cam),
     hist: playedLine(x.s.k), own: x.oc, mash: x.mc, req: MUST.includes(x.s.k), prep: PREP.includes(x.s.k), ex: '', why: x.why.join(' · ') || 'fits the mix', where: where(x.s) }));
-  const deck = p => { const s = asSong(p.a, p.t); return { a: p.a, t: p.t, bpm: s.bpm, cam: s.cam, time: p.time }; };
+  const deck = p => { const s = asSong(p.a, p.t, p); return { a: p.a, t: p.t, bpm: s.bpm, cam: s.cam, time: p.time }; };
   const prev = prevP ? deck(prevP) : null, nowD = { ...deck(last), banned: BANS.has(now.k) };
   const fit = prev ? { bpm: prev.bpm && nowD.bpm ? Math.abs(signedBpm(prev.bpm, nowD.bpm)) : null, ok: camOk(prev.cam, nowD.cam) !== 0 && (!prev.bpm || !nowD.bpm || bpmD(prev.bpm, nowD.bpm) <= .06) } : null;
-  return { live, clean, now: nowD, prev, fit, played: plays.length, next: out,
+  const arc = plays.slice(-30).map(p => { const x = asSong(p.a, p.t); return x.unknown ? null : Math.round(en(x) * 10) / 10; });
+  const rate = prevP ? RATED[keyOf(prevP.a, prevP.t) + '>' + now.k] || 0 : 0;
+  return { live, dir, sources: SOURCES.map(s => s.name), clean, now: nowD, prev, fit, rate, arc, played: plays.length, next: out,
     counts: { proven: scored.filter(x => x.pop >= 2 || x.oc).length, discover: scored.filter(x => x.pop <= 1).length },
     reqs: MUST.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t, done: played.has(s.k) })),
     preps: PREP.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t })) };
@@ -178,11 +174,16 @@ function state(o = {}) {
 // ---------- web server ----------
 const PAGE = () => fs.readFileSync(path.join(HERE, 'index.html'));
 loadLibrary(); loadHistory(); loadMash();
+const TK = SOURCES.find(s => s.name === 'Traktor'); if (TK && !DEMO) { traktorBroadcast(TK); console.log('Traktor: turn on Broadcast (Preferences > Broadcasting, server 127.0.0.1 port 8000) for live tracks.'); }
+const RB = SOURCES.find(s => s.name === 'rekordbox'); if (RB) RB.libraryFromHelper().then(r => { if (r) { EXTRA_LIB = r; loadLibrary(); } });
 setInterval(() => { try { loadLibrary(); loadMash(); } catch {} }, 15 * 60e3);
 http.createServer((req, res) => {
   const U = new URL(req.url, 'http://x'), P = U.searchParams, k = P.get('k') || '';
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-  if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1' }) }); } catch (e) { return json({ error: String(e) }); } }
+  if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1', dir: ['up','down','keep'].includes(P.get('dir')) ? P.get('dir') : 'keep' }) }); } catch (e) { return json({ error: String(e) }); } }
+  if (U.pathname === '/rate') { const { plays } = tonight(); if (plays.length > 1) { const a = plays[plays.length - 2], b = plays[plays.length - 1]; const key = keyOf(a.a, a.t) + '>' + keyOf(b.a, b.t); const v = +P.get('v'); if (v) RATED[key] = v; else delete RATED[key]; save(); } return json({ ok: true }); }
+  if (U.pathname === '/playing') { const s = byKey.get(k); if (s) { const d = ymdL(); if (MANUAL.date !== d) MANUAL = { date: d, plays: [] }; const t = new Date();
+      MANUAL.plays.push({ time: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, a: s.a, t: s.t }); fs.writeFileSync(MANUAL_F, JSON.stringify(MANUAL)); histAt = 0; } return json({ ok: !!s }); }
   if (U.pathname === '/skip') { SKIP.add(k); return json({ ok: true }); }
   if (U.pathname === '/ban') { BANS.add(k); save(); return json({ ok: true }); }
   if (U.pathname === '/prep' || U.pathname === '/must') { if (byKey.has(k)) { const L = U.pathname === '/prep' ? PREP : MUST; const i = L.indexOf(k); i >= 0 ? L.splice(i, 1) : L.push(k); save(); } return json({ ok: true }); }
