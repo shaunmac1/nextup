@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Up for Virtual DJ</title>
+<style>
+:root{color-scheme:dark;--bg:#141416;--card:#1e1e22;--card2:#26262b;--line:#303036;--ink:#f3f3f5;--dim:#9a9aa3;--teal:#5fd0b6;--tealbg:#1f4a42;--hot:#ff3d8b;--warn:#f0a43c;--sc:#ff7a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.3 -apple-system,system-ui,sans-serif;padding:10px}
+button,input{font:inherit;color:inherit}
+.hd{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.03em}.logo b{color:var(--hot)}
+.live{margin-left:auto;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--dim)}
+.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin:0 6px 1px}
+.live.on{color:var(--ink)}.live.on i{background:var(--teal)}
+.decks{background:var(--card);border-radius:14px;padding:4px 12px}
+.dk{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0}
+.dk .l{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--dim)}
+.dk .t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .a{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk.now{border-left:3px solid var(--teal);padding-left:10px;margin-left:-12px}
+.dk.now .l{color:var(--teal)}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.kb{min-width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;border:1.5px solid var(--line);line-height:1}
+.kb small{display:block;font-size:11px;text-align:center}
+.kb.ok{background:var(--tealbg);border-color:var(--teal);color:#c9f5ea}
+.kb.bad{border-color:#5a3a3a;color:#e0a0a0}
+.fit{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:9px;padding:7px 10px;font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--dim)}
+.pill{background:var(--tealbg);color:var(--teal);padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+.pill.no{background:#4a2a2a;color:#f0a0a0}
+.row{display:flex;gap:8px;margin-top:10px}
+#q{flex:1;height:42px;border-radius:11px;border:0;background:var(--card);padding:0 12px}
+.tempo{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:11px;padding:6px 10px;margin-top:8px;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--dim)}
+.tempo input{flex:1;accent-color:#fff}
+.tempo b{color:var(--ink);font-size:15px;min-width:34px;text-align:right}
+.seg{display:flex;gap:4px}
+.seg button{border:0;background:var(--card2);border-radius:8px;height:30px;min-width:34px;font-weight:700;font-size:12px}
+.seg button.on{background:#fff;color:#111}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 8px}
+.sh h2{font-size:18px;margin:0}.sh span{color:var(--dim);font-size:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.tabs button{height:40px;border-radius:10px;border:0;background:var(--card);font-weight:700}
+.tabs button.on{background:#f4efe6;color:#111}
+.tabs small{opacity:.6;margin-left:6px}
+.s{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:13px;padding:10px;margin-bottom:7px}
+.s .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .a{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s .m{font-size:12px;color:var(--dim);margin-top:2px}
+.s .m .g{color:var(--teal);font-weight:700}.s .m .r{color:#e59a9a;font-weight:700}
+.s .bp{text-align:right}.s .bp .big{font-size:22px}.s .bp small{display:block;color:var(--dim);font-size:11px}
+.s .wh{grid-column:2/-1;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
+.wh.folder{background:#1d3a35}.wh.sc{background:#3d2a16}.wh.none{background:#3a1d26}
+.wh .f{display:block;color:var(--dim);font-weight:400;font-size:11.5px}
+.s .acts{grid-column:2/-1;display:flex;gap:6px}
+.s .acts button{border:0;background:var(--card2);border-radius:8px;height:32px;padding:0 10px;font-size:12px;font-weight:700;color:var(--dim)}
+.s .acts button:hover{color:var(--ink)}
+.star{color:#ffc83d}
+.exb{background:#5a1420;color:#ffb3c1;font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px;margin-right:4px}
+.exb.ok{background:#1d3a35;color:#9fe8d6}
+#cln.on{background:#ffc83d;color:#111}
+.own{color:#ffc83d;font-weight:700}
+.wait{color:var(--dim);text-align:center;padding:40px 10px}
+.dk.banned{background:#5a1420;border-radius:10px;padding-left:10px;margin-left:-12px}
+.reqtag{background:#ffc83d;color:#111;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;margin-right:4px;letter-spacing:.06em}
+.s .acts button.on{background:var(--tealbg);color:var(--teal)}
+.strip{background:var(--card);border-radius:11px;padding:8px 10px;margin-top:8px;font-size:12.5px}
+.strip b{font-size:11px;letter-spacing:.1em;color:var(--dim);display:block;margin-bottom:4px}
+.strip span{display:inline-block;background:var(--card2);border-radius:6px;padding:3px 7px;margin:2px 4px 2px 0}
+.strip span.done{text-decoration:line-through;opacity:.5}
+.strip span button{border:0;background:none;color:var(--dim);padding:0 0 0 4px;cursor:pointer}
+#req{flex:1;height:38px;border-radius:10px;border:0;background:var(--card2);padding:0 10px}
+.th{border:0;background:var(--card);border-radius:8px;height:28px;padding:0 9px;font-size:11px;font-weight:800;color:var(--dim)}
+body.red{--bg:#0a0000;--card:#1a0505;--card2:#260808;--line:#3a0d0d;--ink:#ff6b6b;--dim:#a04040;--teal:#ff4d4d;--tealbg:#3a0b0b;--hot:#ff3030}
+body.red .tabs button.on,body.red .seg button.on{background:#ff4d4d;color:#000}
+</style>
+</head>
+<body>
+<div class="hd"><div class="logo">next<b>up</b></div><div class="live" id="live"><i></i>VIRTUAL DJ</div><button class="th" id="cln">Clean only: OFF</button><button class="th" id="theme">Booth red</button></div>
+<div id="decks" class="decks"><p class="wait">Waiting for Virtual DJ…</p></div>
+<div class="row"><input id="q" type="search" placeholder="Search your library" autocomplete="off"></div>
+<div class="strip"><b>REQUESTS · MUST PLAY</b><div class="row" style="margin:0 0 4px"><input id="req" placeholder="Someone asks for a song? Type it, press Enter"></div><div id="reqs"></div></div>
+<div class="strip" id="prepbox" hidden><b>PREPARE LIST · also in Virtual DJ playlists as “Next Up - Prepare”</b><div id="preps"></div></div>
+<div class="tempo">TEMPO <input id="rng" type="range" min="3" max="12" value="9"><b id="rv">±9%</b>
+  <div class="seg" id="seg"><button data-n="8" class="on">8</button><button data-n="15">15</button></div></div>
+<div class="sh"><h2>Suggestions</h2><span id="cnt"></span></div>
+<div class="tabs"><button data-t="proven" class="on">Proven<small id="cp"></small></button><button data-t="discover">Discover<small id="cd"></small></button></div>
+<div id="list"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let clean=localStorage.getItem('nu-clean')==='1',tab=localStorage.getItem('nu-tab')||'proven',range=+(localStorage.getItem('nu-range')||9),n=+(localStorage.getItem('nu-n')||8),q='',last='';
+$('rng').value=range;$('rv').textContent=(range>=12?'any':'±'+range+'%');
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+$('rng').oninput=e=>{range=+e.target.value;$('rv').textContent=(range>=12?'any':'±'+range+'%');localStorage.setItem('nu-range',range);last='';tick();};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;localStorage.setItem('nu-tab',tab);document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));last='';tick();};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;n=+b.dataset.n;localStorage.setItem('nu-n',n);document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));last='';tick();};
+let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value;last='';tick();},150);};
+const kb=(cam,ok)=>`<div class="kb ${ok===null||ok===undefined?'':ok?'ok':'bad'}">${esc(cam||'–')}${ok?'<small>✓</small>':''}</div>`;
+function deckRow(d,label,cls){return `<div class="dk ${cls}"><div><div class="l">${label}</div><div class="t">${esc(d.t)}</div><div class="a">${esc(d.a)}</div></div><div class="big">${d.bpm||'–'}</div>${kb(d.cam,cls==='now'?true:null)}</div>`;}
+$('list').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.s').dataset.k;
+  await fetch(`/${b.dataset.act}?k=${encodeURIComponent(k)}`);if(b.dataset.act!=='prep')b.closest('.s').style.opacity=.3;last='';setTimeout(tick,150);};
+const setC=()=>{$('cln').textContent='Clean only: '+(clean?'ON':'OFF');$('cln').classList.toggle('on',clean);};setC();
+$('cln').onclick=()=>{clean=!clean;localStorage.setItem('nu-clean',clean?'1':'0');setC();last='';tick();};
+if(localStorage.getItem('nu-red')==='1')document.body.classList.add('red');
+$('theme').onclick=()=>{document.body.classList.toggle('red');localStorage.setItem('nu-red',document.body.classList.contains('red')?'1':'0');};
+$('req').onkeydown=async e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const r=await (await fetch('/addreq?q='+encodeURIComponent(e.target.value))).json();
+  e.target.value='';e.target.placeholder=r.ok?'Added: '+r.name:'Not in the crates. Try artist + title';last='';tick();};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;await fetch(`/${b.dataset.rm}?k=${encodeURIComponent(b.dataset.k)}`);last='';tick();});
+async function tick(){
+  try{
+    const d=await (await fetch(`/api?clean=${clean?1:0}&n=${n}&tab=${tab}&range=${range}&q=${encodeURIComponent(q)}`,{cache:'no-store'})).json();
+    $('live').classList.toggle('on',!!d.live);$('live').innerHTML=`<i></i>VIRTUAL DJ · ${d.live?'LIVE':'WAITING'}`;
+    if(d.boot&&window.__b&&d.boot!==window.__b){location.reload();return;}window.__b=d.boot;
+    const sig=JSON.stringify(d);if(sig===last)return;last=sig;
+    if(!d.now){$('decks').innerHTML='<p class="wait">Nothing played tonight yet.<br>Start a track in Virtual DJ.</p>';$('list').innerHTML='';$('cnt').textContent='';return;}
+    let h='';
+    if(d.prev)h+=deckRow(d.prev,'BEFORE','');
+    if(d.fit)h+=`<div class="fit"><span class="pill ${d.fit.ok?'':'no'}">${d.fit.ok?'✓ FIT':'✗ CLASH'}</span>${esc([d.prev.cam&&d.now.cam?d.prev.cam+' → '+d.now.cam:'',d.fit.bpm!==null?d.fit.bpm+' BPM APART':''].filter(Boolean).join(' · '))}</div>`;
+    if(d.clean&&d.now.ex)h+=`<div class="fit"><span class="pill no">⚠ EXPLICIT</span>Playing now has explicit lyrics</div>`;
+    h+=deckRow(d.now,(d.now.banned?'⊘ ON YOUR NEVER LIST · ':'NOW PLAYING · ')+esc(d.now.time),'now'+(d.now.banned?' banned':''));
+    $('decks').innerHTML=h;
+    $('reqs').innerHTML=(d.reqs||[]).map(r=>`<span class="${r.done?'done':''}">${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="must" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('')||'<small style="color:var(--dim)">None yet. Requests jump up the list when they fit.</small>';
+    $('prepbox').hidden=!(d.preps||[]).length;$('preps').innerHTML=(d.preps||[]).map(r=>`<span>${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="prep" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('');
+    $('cp').textContent=d.counts.proven;$('cd').textContent=d.counts.discover;
+    $('cnt').textContent=`${d.played} played tonight`;
+    $('list').innerHTML=d.next.map(x=>`<div class="s" data-k="${esc(x.k)}">${kb(x.cam,x.compat?true:x.compat===0?false:null)}
+      <div><div class="t">${x.ex?`<span class="exb ${x.ex==='clean file'?'ok':''}">${x.ex==='clean file'?'CLEAN FILE':'E'}</span>`:''}${x.req?'<span class="reqtag">REQUEST</span>':''}${x.fav?'<span class="star">★</span> ':''}${esc(x.t)}</div><div class="a">${esc(x.a)}</div>
+      <div class="m">${x.key?`<span class="${x.compat===0?'r':'g'}">${esc(x.key)}</span> · `:''}${esc(x.hist)}</div>${x.own||x.mash?`<div class="m own">${x.own?`↻ You've played this next ${x.own}×`:''}${x.own&&x.mash?' · ':''}${x.mash?`⇄ Other DJs mash these together`:''}</div>`:''}</div>
+      <div class="bp"><div class="big">${x.bpm||'–'}</div>${x.dbpm!==null?`<small>${x.dbpm>0?'+':''}${x.dbpm}</small>`:''}</div>
+      <div class="wh ${x.where.kind}">${x.where.kind==='folder'?'📁 ':x.where.kind==='sc'?'☁️ ':'⚠️ '}${esc(x.where.label)}${x.where.file?`<span class="f">${esc(x.where.file)}</span>`:''}</div>
+      <div class="acts"><button data-act="prep" class="${x.prep?'on':''}" title="Save for later">P${x.prep?' ✓':''}</button><button data-act="skip" title="Not tonight">👎 Not tonight</button><button data-act="ban" title="Never suggest again">⊘ Never</button></div></div>`).join('')||'<p class="wait">Nothing fits that tempo range. Widen it.</p>';
+  }catch(e){$('live').innerHTML='<i></i>RECONNECTING…';}
+}
+tick();setInterval(tick,2000);
+</script>
+</body>
+</html>

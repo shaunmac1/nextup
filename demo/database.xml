@@ -1,0 +1,1103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<VirtualDJ_Database Version="2024">
+<Song FilePath="/Users/dj/Music/Party/Killers - Mr. Brightside.mp3" FileSize="9000000">
+ <Tags Author="Killers" Title="Mr. Brightside" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.405405" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Whitney Houston - I Wanna Dance With Somebody (Who Loves Me).mp3" FileSize="9000000">
+ <Tags Author="Whitney Houston" Title="I Wanna Dance With Somebody (Who Loves Me)" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.504202" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/ABBA - Dancing Queen.mp3" FileSize="9000000">
+ <Tags Author="ABBA" Title="Dancing Queen" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.594059" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Journey - Don&#x27;t Stop Believin&#x27;.mp3" FileSize="9000000">
+ <Tags Author="Journey" Title="Don&#x27;t Stop Believin&#x27;" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.500000" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Oasis - Wonderwall.mp3" FileSize="9000000">
+ <Tags Author="Oasis" Title="Wonderwall" Genre="Dance" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.689655" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Earth, Wind &amp; Fire - September.mp3" FileSize="9000000">
+ <Tags Author="Earth, Wind &amp; Fire" Title="September" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.476190" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Mark Ronson Feat. Bruno Mars - Uptown Funk.mp3" FileSize="9000000">
+ <Tags Author="Mark Ronson Feat. Bruno Mars" Title="Uptown Funk" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.521739" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Daft Punk - One More Time.mp3" FileSize="9000000">
+ <Tags Author="Daft Punk" Title="One More Time" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.487805" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Walk The Moon - Shut Up and Dance.mp3" FileSize="9000000">
+ <Tags Author="Walk The Moon" Title="Shut Up and Dance" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.468750" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rihanna Feat. Calvin Harris - We Found Love.mp3" FileSize="9000000">
+ <Tags Author="Rihanna Feat. Calvin Harris" Title="We Found Love" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.468750" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Neil Diamond - Sweet Caroline (Good Times Never Seemed So Good).mp3" FileSize="9000000">
+ <Tags Author="Neil Diamond" Title="Sweet Caroline (Good Times Never Seemed So Good)" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.472441" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bon Jovi - Livin&#x27; On A Prayer.mp3" FileSize="9000000">
+ <Tags Author="Bon Jovi" Title="Livin&#x27; On A Prayer" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.491803" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - Love Story.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="Love Story" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.468750" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Olivia Dean - Man I Need.mp3" FileSize="9000000">
+ <Tags Author="Olivia Dean" Title="Man I Need" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.504202" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Spice Girls - Wannabe.mp3" FileSize="9000000">
+ <Tags Author="Spice Girls" Title="Wannabe" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.545455" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Dexy&#x27;s Midnight Runners - Come On Eileen.mp3" FileSize="9000000">
+ <Tags Author="Dexy&#x27;s Midnight Runners" Title="Come On Eileen" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.566038" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Black Eyed Peas - I Gotta Feeling.mp3" FileSize="9000000">
+ <Tags Author="Black Eyed Peas" Title="I Gotta Feeling" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.468750" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/ABBA - Gimme! Gimme! Gimme! (A Man After Midnight).mp3" FileSize="9000000">
+ <Tags Author="ABBA" Title="Gimme! Gimme! Gimme! (A Man After Midnight)" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.504202" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Shaboozey - A Bar Song (Tipsy).mp3" FileSize="9000000">
+ <Tags Author="Shaboozey" Title="A Bar Song (Tipsy)" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.740741" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Queen - Don&#x27;t Stop Me Now.mp3" FileSize="9000000">
+ <Tags Author="Queen" Title="Don&#x27;t Stop Me Now" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.384615" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Robin S - Show Me Love.mp3" FileSize="9000000">
+ <Tags Author="Robin S" Title="Show Me Love" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.500000" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Outkast - Hey Ya!.mp3" FileSize="9000000">
+ <Tags Author="Outkast" Title="Hey Ya!" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.377358" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - Shake It Off.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="Shake It Off" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.375000" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Cher - Believe.mp3" FileSize="9000000">
+ <Tags Author="Cher" Title="Believe" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.451128" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Luis Fonsi &amp; Daddy Yankee Feat. Justin Bieber - Despacito.mp3" FileSize="9000000">
+ <Tags Author="Luis Fonsi &amp; Daddy Yankee Feat. Justin Bieber" Title="Despacito" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.674157" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pitbull Feat. John Ryan - Fireball.mp3" FileSize="9000000">
+ <Tags Author="Pitbull Feat. John Ryan" Title="Fireball" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.487805" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rick Astley - Never Gonna Give You Up.mp3" FileSize="9000000">
+ <Tags Author="Rick Astley" Title="Never Gonna Give You Up" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.530973" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Sophie Ellis-Bextor - Murder On The Dancefloor.mp3" FileSize="9000000">
+ <Tags Author="Sophie Ellis-Bextor" Title="Murder On The Dancefloor" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.512821" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/A-Ha - Take On Me.mp3" FileSize="9000000">
+ <Tags Author="A-Ha" Title="Take On Me" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.714286" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Gala - Freed From Desire.mp3" FileSize="9000000">
+ <Tags Author="Gala" Title="Freed From Desire" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.465116" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Wheatus - Teenage Dirtbag.mp3" FileSize="9000000">
+ <Tags Author="Wheatus" Title="Teenage Dirtbag" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.631579" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Cascada - Everytime We Touch.mp3" FileSize="9000000">
+ <Tags Author="Cascada" Title="Everytime We Touch" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.422535" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Coldplay - A Sky Full Of Stars.mp3" FileSize="9000000">
+ <Tags Author="Coldplay" Title="A Sky Full Of Stars" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.480000" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/50 Cent - In Da Club.mp3" FileSize="9000000">
+ <Tags Author="50 Cent" Title="In Da Club" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.666667" Key="C#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Raye - Where Is My Husband!.mp3" FileSize="9000000">
+ <Tags Author="Raye" Title="Where Is My Husband!" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.517241" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rednex - Cotton Eye Joe.mp3" FileSize="9000000">
+ <Tags Author="Rednex" Title="Cotton Eye Joe" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.454545" Key="Abm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bryan Adams - Summer Of &#x27;69.mp3" FileSize="9000000">
+ <Tags Author="Bryan Adams" Title="Summer Of &#x27;69" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.431655" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pitbull Feat. Ne-Yo, Afrojack &amp; Nayer - Give Me Everything.mp3" FileSize="9000000">
+ <Tags Author="Pitbull Feat. Ne-Yo, Afrojack &amp; Nayer" Title="Give Me Everything" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.465116" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Michael Jackson - Billie Jean.mp3" FileSize="9000000">
+ <Tags Author="Michael Jackson" Title="Billie Jean" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.512821" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Backstreet Boys - Everybody (Backstreet&#x27;s Back).mp3" FileSize="9000000">
+ <Tags Author="Backstreet Boys" Title="Everybody (Backstreet&#x27;s Back)" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.555556" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Queen - Bohemian Rhapsody.mp3" FileSize="9000000">
+ <Tags Author="Queen" Title="Bohemian Rhapsody" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.600000" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Toploader - Dancing In The Moonlight.mp3" FileSize="9000000">
+ <Tags Author="Toploader" Title="Dancing In The Moonlight" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.500000" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Toto - Africa.mp3" FileSize="9000000">
+ <Tags Author="Toto" Title="Africa" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.645161" Key="C#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Natasha Bedingfield - Unwritten.mp3" FileSize="9000000">
+ <Tags Author="Natasha Bedingfield" Title="Unwritten" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.600000" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Village People - Y.M.C.A..mp3" FileSize="9000000">
+ <Tags Author="Village People" Title="Y.M.C.A." Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.472441" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Benson Boone - Beautiful Things.mp3" FileSize="9000000">
+ <Tags Author="Benson Boone" Title="Beautiful Things" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.428571" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Sean Paul - Get Busy.mp3" FileSize="9000000">
+ <Tags Author="Sean Paul" Title="Get Busy" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.600000" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Sabrina Carpenter - Espresso.mp3" FileSize="9000000">
+ <Tags Author="Sabrina Carpenter" Title="Espresso" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.576923" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Usher Feat. Ludacris &amp; Lil&#x27; Jon - Yeah.mp3" FileSize="9000000">
+ <Tags Author="Usher Feat. Ludacris &amp; Lil&#x27; Jon" Title="Yeah" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.571429" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/The Weeknd - Blinding Lights.mp3" FileSize="9000000">
+ <Tags Author="The Weeknd" Title="Blinding Lights" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.697674" Key="Fm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pitbull - Hotel Room Service.mp3" FileSize="9000000">
+ <Tags Author="Pitbull" Title="Hotel Room Service" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.444444" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Jennifer Lopez Feat. Pitbull - On The Floor.mp3" FileSize="9000000">
+ <Tags Author="Jennifer Lopez Feat. Pitbull" Title="On The Floor" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.461538" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bruno Mars - Marry You.mp3" FileSize="9000000">
+ <Tags Author="Bruno Mars" Title="Marry You" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.413793" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/House Of Pain - Jump Around.mp3" FileSize="9000000">
+ <Tags Author="House Of Pain" Title="Jump Around" Genre="Dance" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.560748" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Daddy Yankee - Gasolina.mp3" FileSize="9000000">
+ <Tags Author="Daddy Yankee" Title="Gasolina" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.625000" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ed Sheeran - Shape Of You.mp3" FileSize="9000000">
+ <Tags Author="Ed Sheeran" Title="Shape Of You" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.625000" Key="F#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Blink-182 - All The Small Things.mp3" FileSize="9000000">
+ <Tags Author="Blink-182" Title="All The Small Things" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.402685" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Michael Jackson - Don&#x27;t Stop &#x27;Til You Get Enough.mp3" FileSize="9000000">
+ <Tags Author="Michael Jackson" Title="Don&#x27;t Stop &#x27;Til You Get Enough" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.504202" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Mark Morrison - Return Of The Mack.mp3" FileSize="9000000">
+ <Tags Author="Mark Morrison" Title="Return Of The Mack" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.631579" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Sister Sledge - We Are Family.mp3" FileSize="9000000">
+ <Tags Author="Sister Sledge" Title="We Are Family" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.500000" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Faithless - Insomnia.mp3" FileSize="9000000">
+ <Tags Author="Faithless" Title="Insomnia" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.472441" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Justin Timberlake - Can&#x27;t Stop The Feeling!.mp3" FileSize="9000000">
+ <Tags Author="Justin Timberlake" Title="Can&#x27;t Stop The Feeling!" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.530973" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - The Fate Of Ophelia.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="The Fate Of Ophelia" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.483871" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rose &amp; Bruno Mars - Apt..mp3" FileSize="9000000">
+ <Tags Author="Rose &amp; Bruno Mars" Title="Apt." Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.454545" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Chris Brown - Forever.mp3" FileSize="9000000">
+ <Tags Author="Chris Brown" Title="Forever" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.468750" Key="C#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bill Medley &amp; Jennifer Warnes - (I&#x27;ve Had) The Time Of My Life.mp3" FileSize="9000000">
+ <Tags Author="Bill Medley &amp; Jennifer Warnes" Title="(I&#x27;ve Had) The Time Of My Life" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.555556" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/TLC - No Scrubs.mp3" FileSize="9000000">
+ <Tags Author="TLC" Title="No Scrubs" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.645161" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ed Sheeran - Azizam.mp3" FileSize="9000000">
+ <Tags Author="Ed Sheeran" Title="Azizam" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.468750" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Shania Twain - Man! I Feel Like A Woman!.mp3" FileSize="9000000">
+ <Tags Author="Shania Twain" Title="Man! I Feel Like A Woman!" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.480000" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Beyonce Feat. Jay-Z - Crazy In Love.mp3" FileSize="9000000">
+ <Tags Author="Beyonce Feat. Jay-Z" Title="Crazy In Love" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.606061" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Lou Bega - Mambo No. 5 (A Little Bit Of...).mp3" FileSize="9000000">
+ <Tags Author="Lou Bega" Title="Mambo No. 5 (A Little Bit Of...)" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.689655" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Goo Goo Dolls - Iris.mp3" FileSize="9000000">
+ <Tags Author="Goo Goo Dolls" Title="Iris" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.582524" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Backstreet Boys - I Want It That Way.mp3" FileSize="9000000">
+ <Tags Author="Backstreet Boys" Title="I Want It That Way" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.606061" Key="F#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Montell Jordan - This Is How We Do It.mp3" FileSize="9000000">
+ <Tags Author="Montell Jordan" Title="This Is How We Do It" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.576923" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Los Del Rio - Macarena.mp3" FileSize="9000000">
+ <Tags Author="Los Del Rio" Title="Macarena" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.582524" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pharrell Williams - Happy.mp3" FileSize="9000000">
+ <Tags Author="Pharrell Williams" Title="Happy" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.375000" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/B-52&#x27;s - Love Shack.mp3" FileSize="9000000">
+ <Tags Author="B-52&#x27;s" Title="Love Shack" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.447761" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Nelly - Hot In Herre.mp3" FileSize="9000000">
+ <Tags Author="Nelly" Title="Hot In Herre" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.560748" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bee Gees - Stayin&#x27; Alive.mp3" FileSize="9000000">
+ <Tags Author="Bee Gees" Title="Stayin&#x27; Alive" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.576923" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Guns N&#x27; Roses - Sweet Child O&#x27; Mine.mp3" FileSize="9000000">
+ <Tags Author="Guns N&#x27; Roses" Title="Sweet Child O&#x27; Mine" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.480000" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Dua Lipa - Dance The Night.mp3" FileSize="9000000">
+ <Tags Author="Dua Lipa" Title="Dance The Night" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.545455" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Snap! - Rhythm Is A Dancer.mp3" FileSize="9000000">
+ <Tags Author="Snap!" Title="Rhythm Is A Dancer" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.483871" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/DJ Casper - Cha Cha Slide.mp3" FileSize="9000000">
+ <Tags Author="DJ Casper" Title="Cha Cha Slide" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.458015" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Modjo - Lady (Hear Me Tonight).mp3" FileSize="9000000">
+ <Tags Author="Modjo" Title="Lady (Hear Me Tonight)" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.476190" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Billy Joel - Uptown Girl.mp3" FileSize="9000000">
+ <Tags Author="Billy Joel" Title="Uptown Girl" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.465116" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Calvin Harris - Feel So Close.mp3" FileSize="9000000">
+ <Tags Author="Calvin Harris" Title="Feel So Close" Genre="Dance" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.468750" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/John Denver - Take Me Home, Country Roads.mp3" FileSize="9000000">
+ <Tags Author="John Denver" Title="Take Me Home, Country Roads" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.731707" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Justin Timberlake - Sexyback.mp3" FileSize="9000000">
+ <Tags Author="Justin Timberlake" Title="Sexyback" Genre="Dance" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.512821" Key="Abm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Smash Mouth - All Star.mp3" FileSize="9000000">
+ <Tags Author="Smash Mouth" Title="All Star" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.576923" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kool &amp; The Gang - Celebration.mp3" FileSize="9000000">
+ <Tags Author="Kool &amp; The Gang" Title="Celebration" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.495868" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Luther Vandross - Never Too Much.mp3" FileSize="9000000">
+ <Tags Author="Luther Vandross" Title="Never Too Much" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.550459" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Flo Rida Feat. T-Pain - Low.mp3" FileSize="9000000">
+ <Tags Author="Flo Rida Feat. T-Pain" Title="Low" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.468750" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kenny Loggins - Footloose.mp3" FileSize="9000000">
+ <Tags Author="Kenny Loggins" Title="Footloose" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.689655" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Wham! - Wake Me Up Before You Go-Go.mp3" FileSize="9000000">
+ <Tags Author="Wham!" Title="Wake Me Up Before You Go-Go" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.740741" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rihanna - Don&#x27;t Stop The Music.mp3" FileSize="9000000">
+ <Tags Author="Rihanna" Title="Don&#x27;t Stop The Music" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.487805" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/UB40 - Red Red Wine.mp3" FileSize="9000000">
+ <Tags Author="UB40" Title="Red Red Wine" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.674157" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ed Sheeran - Sapphire.mp3" FileSize="9000000">
+ <Tags Author="Ed Sheeran" Title="Sapphire" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.631579" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ricky Martin - Livin&#x27; La Vida Loca.mp3" FileSize="9000000">
+ <Tags Author="Ricky Martin" Title="Livin&#x27; La Vida Loca" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.447761" Key="C#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Avicii - Levels.mp3" FileSize="9000000">
+ <Tags Author="Avicii" Title="Levels" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.476190" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Vanilla Ice - Ice Ice Baby.mp3" FileSize="9000000">
+ <Tags Author="Vanilla Ice" Title="Ice Ice Baby" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.517241" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Earth, Wind &amp; Fire - Let&#x27;s Groove.mp3" FileSize="9000000">
+ <Tags Author="Earth, Wind &amp; Fire" Title="Let&#x27;s Groove" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.480000" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Van Morrison - Brown Eyed Girl.mp3" FileSize="9000000">
+ <Tags Author="Van Morrison" Title="Brown Eyed Girl" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.397351" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Wild Cherry - Play That Funky Music.mp3" FileSize="9000000">
+ <Tags Author="Wild Cherry" Title="Play That Funky Music" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.550459" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taio Cruz - Dynamite.mp3" FileSize="9000000">
+ <Tags Author="Taio Cruz" Title="Dynamite" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.500000" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Erasure - A Little Respect.mp3" FileSize="9000000">
+ <Tags Author="Erasure" Title="A Little Respect" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.526316" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Cyndi Lauper - Girls Just Want To Have Fun.mp3" FileSize="9000000">
+ <Tags Author="Cyndi Lauper" Title="Girls Just Want To Have Fun" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.500000" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/AC/DC - Thunderstruck.mp3" FileSize="9000000">
+ <Tags Author="AC/DC" Title="Thunderstruck" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.451128" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ultra Nate - Free.mp3" FileSize="9000000">
+ <Tags Author="Ultra Nate" Title="Free" Genre="Dance" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.480000" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Mark Ronson Feat. Amy Winehouse - Valerie.mp3" FileSize="9000000">
+ <Tags Author="Mark Ronson Feat. Amy Winehouse" Title="Valerie" Genre="Dance" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.566038" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Fountains Of Wayne - Stacy&#x27;s Mom.mp3" FileSize="9000000">
+ <Tags Author="Fountains Of Wayne" Title="Stacy&#x27;s Mom" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.508475" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Rihanna - Pon De Replay.mp3" FileSize="9000000">
+ <Tags Author="Rihanna" Title="Pon De Replay" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.606061" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kings Of Leon - Sex On Fire.mp3" FileSize="9000000">
+ <Tags Author="Kings Of Leon" Title="Sex On Fire" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.392157" Key="C#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - You Belong With Me.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="You Belong With Me" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.461538" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Robbie Williams - Rock DJ.mp3" FileSize="9000000">
+ <Tags Author="Robbie Williams" Title="Rock DJ" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.582524" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Shakira - Hips Don&#x27;t Lie.mp3" FileSize="9000000">
+ <Tags Author="Shakira" Title="Hips Don&#x27;t Lie" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.600000" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/ABBA - Mamma Mia.mp3" FileSize="9000000">
+ <Tags Author="ABBA" Title="Mamma Mia" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.437956" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Foundations - Build Me Up Buttercup.mp3" FileSize="9000000">
+ <Tags Author="Foundations" Title="Build Me Up Buttercup" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.447761" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Dua Lipa Feat. Dababy - Levitating.mp3" FileSize="9000000">
+ <Tags Author="Dua Lipa Feat. Dababy" Title="Levitating" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.582524" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Soft Cell - Tainted Love.mp3" FileSize="9000000">
+ <Tags Author="Soft Cell" Title="Tainted Love" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.413793" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Miley Cyrus - Party In The U.S.A..mp3" FileSize="9000000">
+ <Tags Author="Miley Cyrus" Title="Party In The U.S.A." Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.625000" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Nicki Minaj - Starships.mp3" FileSize="9000000">
+ <Tags Author="Nicki Minaj" Title="Starships" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.480000" Key="F#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Carly Rae Jepsen - Call Me Maybe.mp3" FileSize="9000000">
+ <Tags Author="Carly Rae Jepsen" Title="Call Me Maybe" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.500000" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Flo Rida Feat. David Guetta - Club Can&#x27;t Handle Me.mp3" FileSize="9000000">
+ <Tags Author="Flo Rida Feat. David Guetta" Title="Club Can&#x27;t Handle Me" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.468750" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Madonna - Like A Prayer.mp3" FileSize="9000000">
+ <Tags Author="Madonna" Title="Like A Prayer" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.535714" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Fratellis - Chelsea Dagger.mp3" FileSize="9000000">
+ <Tags Author="Fratellis" Title="Chelsea Dagger" Genre="Dance" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.389610" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Fleetwood Mac - Everywhere.mp3" FileSize="9000000">
+ <Tags Author="Fleetwood Mac" Title="Everywhere" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.521739" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Candi Staton - Young Hearts Run Free.mp3" FileSize="9000000">
+ <Tags Author="Candi Staton" Title="Young Hearts Run Free" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.517241" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Oasis - Don&#x27;t Look Back In Anger.mp3" FileSize="9000000">
+ <Tags Author="Oasis" Title="Don&#x27;t Look Back In Anger" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.731707" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Brooks &amp; Dunn - Boot Scootin&#x27; Boogie.mp3" FileSize="9000000">
+ <Tags Author="Brooks &amp; Dunn" Title="Boot Scootin&#x27; Boogie" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.458015" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pitbull Feat. Kesha - Timber.mp3" FileSize="9000000">
+ <Tags Author="Pitbull Feat. Kesha" Title="Timber" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.461538" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/AC/DC - You Shook Me All Night Long.mp3" FileSize="9000000">
+ <Tags Author="AC/DC" Title="You Shook Me All Night Long" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.476190" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Farruko - Pepas.mp3" FileSize="9000000">
+ <Tags Author="Farruko" Title="Pepas" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.476190" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Coolio - Gangsta&#x27;s Paradise.mp3" FileSize="9000000">
+ <Tags Author="Coolio" Title="Gangsta&#x27;s Paradise" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.375000" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Harry Styles - As It Was.mp3" FileSize="9000000">
+ <Tags Author="Harry Styles" Title="As It Was" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.689655" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Gwen Stefani - Hollaback Girl.mp3" FileSize="9000000">
+ <Tags Author="Gwen Stefani" Title="Hollaback Girl" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.545455" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Panic! At The Disco - I Write Sins Not Tragedies.mp3" FileSize="9000000">
+ <Tags Author="Panic! At The Disco" Title="I Write Sins Not Tragedies" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.352941" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Whigfield - Saturday Night.mp3" FileSize="9000000">
+ <Tags Author="Whigfield" Title="Saturday Night" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.458015" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Maroon 5 - Sugar.mp3" FileSize="9000000">
+ <Tags Author="Maroon 5" Title="Sugar" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.500000" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/David Guetta &amp; Bebe Rexha - I&#x27;m Good (Blue).mp3" FileSize="9000000">
+ <Tags Author="David Guetta &amp; Bebe Rexha" Title="I&#x27;m Good (Blue)" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.468750" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Robbie Williams - Angels.mp3" FileSize="9000000">
+ <Tags Author="Robbie Williams" Title="Angels" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.400000" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - Opalite.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="Opalite" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.480000" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Proclaimers - I&#x27;m Gonna Be (500 Miles).mp3" FileSize="9000000">
+ <Tags Author="Proclaimers" Title="I&#x27;m Gonna Be (500 Miles)" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.454545" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/The Shapeshifters - Lola&#x27;s Theme.mp3" FileSize="9000000">
+ <Tags Author="The Shapeshifters" Title="Lola&#x27;s Theme" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.483871" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/One Direction - What Makes You Beautiful.mp3" FileSize="9000000">
+ <Tags Author="One Direction" Title="What Makes You Beautiful" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.480000" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Chainsmokers Feat. Halsey - Closer.mp3" FileSize="9000000">
+ <Tags Author="Chainsmokers Feat. Halsey" Title="Closer" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.631579" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/LMFAO Feat. Lauren Bennett and Goon Rock - Party Rock Anthem.mp3" FileSize="9000000">
+ <Tags Author="LMFAO Feat. Lauren Bennett and Goon Rock" Title="Party Rock Anthem" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.461538" Key="Fm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Justin Timberlake - Rock Your Body.mp3" FileSize="9000000">
+ <Tags Author="Justin Timberlake" Title="Rock Your Body" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.594059" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Blur - Girls &amp; Boys.mp3" FileSize="9000000">
+ <Tags Author="Blur" Title="Girls &amp; Boys" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.500000" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Usher Feat. Pitbull - DJ Got Us Fallin&#x27; In Love.mp3" FileSize="9000000">
+ <Tags Author="Usher Feat. Pitbull" Title="DJ Got Us Fallin&#x27; In Love" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.500000" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Marvin Gaye &amp; Tammi Terrell - Ain&#x27;t No Mountain High Enough.mp3" FileSize="9000000">
+ <Tags Author="Marvin Gaye &amp; Tammi Terrell" Title="Ain&#x27;t No Mountain High Enough" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.461538" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/ABBA - Waterloo.mp3" FileSize="9000000">
+ <Tags Author="ABBA" Title="Waterloo" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.408163" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Icona Pop Feat. Charli XCX - I Love It.mp3" FileSize="9000000">
+ <Tags Author="Icona Pop Feat. Charli XCX" Title="I Love It" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.476190" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Daft Punk - Get Lucky.mp3" FileSize="9000000">
+ <Tags Author="Daft Punk" Title="Get Lucky" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.517241" Key="F#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Stevie Wonder - Signed, Sealed, Delivered I&#x27;m Yours.mp3" FileSize="9000000">
+ <Tags Author="Stevie Wonder" Title="Signed, Sealed, Delivered I&#x27;m Yours" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.555556" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Corona - The Rhythm Of The Night.mp3" FileSize="9000000">
+ <Tags Author="Corona" Title="The Rhythm Of The Night" Genre="Dance" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.468750" Key="Fm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Belinda Carlisle - Heaven Is A Place On Earth.mp3" FileSize="9000000">
+ <Tags Author="Belinda Carlisle" Title="Heaven Is A Place On Earth" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.487805" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Earth, Wind &amp; Fire With The Emotions - Boogie Wonderland.mp3" FileSize="9000000">
+ <Tags Author="Earth, Wind &amp; Fire With The Emotions" Title="Boogie Wonderland" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.458015" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Whitney Houston - How Will I Know.mp3" FileSize="9000000">
+ <Tags Author="Whitney Houston" Title="How Will I Know" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.504202" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Garth Brooks - Friends In Low Places.mp3" FileSize="9000000">
+ <Tags Author="Garth Brooks" Title="Friends In Low Places" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.555556" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Beyonce - Texas Hold &#x27;Em.mp3" FileSize="9000000">
+ <Tags Author="Beyonce" Title="Texas Hold &#x27;Em" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.545455" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Lady Gaga Feat. Colby O&#x27;donis - Just Dance.mp3" FileSize="9000000">
+ <Tags Author="Lady Gaga Feat. Colby O&#x27;donis" Title="Just Dance" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.504202" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/DNCE - Cake By The Ocean.mp3" FileSize="9000000">
+ <Tags Author="DNCE" Title="Cake By The Ocean" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.504202" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/B*Witched - C&#x27;est La Vie.mp3" FileSize="9000000">
+ <Tags Author="B*Witched" Title="C&#x27;est La Vie" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.500000" Key="Fm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Queen - Crazy Little Thing Called Love.mp3" FileSize="9000000">
+ <Tags Author="Queen" Title="Crazy Little Thing Called Love" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.392157" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Nicki Minaj - Super Bass.mp3" FileSize="9000000">
+ <Tags Author="Nicki Minaj" Title="Super Bass" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.472441" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Four Seasons - December 1963 (Oh, What A Night).mp3" FileSize="9000000">
+ <Tags Author="Four Seasons" Title="December 1963 (Oh, What A Night)" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.571429" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Cupid - Cupid Shuffle.mp3" FileSize="9000000">
+ <Tags Author="Cupid" Title="Cupid Shuffle" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.416667" Key="Gm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kaiser Chiefs - Ruby.mp3" FileSize="9000000">
+ <Tags Author="Kaiser Chiefs" Title="Ruby" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.638298" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Ike &amp; Tina Turner - Proud Mary.mp3" FileSize="9000000">
+ <Tags Author="Ike &amp; Tina Turner" Title="Proud Mary" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.674157" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Arctic Monkeys - I Bet You Look Good On The Dancefloor.mp3" FileSize="9000000">
+ <Tags Author="Arctic Monkeys" Title="I Bet You Look Good On The Dancefloor" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.566038" Key="E" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Weather Girls - It&#x27;s Raining Men.mp3" FileSize="9000000">
+ <Tags Author="Weather Girls" Title="It&#x27;s Raining Men" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.441176" Key="F" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Busted - Year 3000.mp3" FileSize="9000000">
+ <Tags Author="Busted" Title="Year 3000" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.560748" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Calvin Harris &amp; Rag&#x27;n&#x27;Bone Man - Giant.mp3" FileSize="9000000">
+ <Tags Author="Calvin Harris &amp; Rag&#x27;n&#x27;Bone Man" Title="Giant" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.491803" Key="Abm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/The Outhere Brothers - Boom Boom Boom.mp3" FileSize="9000000">
+ <Tags Author="The Outhere Brothers" Title="Boom Boom Boom" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.461538" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Tina Turner - The Best.mp3" FileSize="9000000">
+ <Tags Author="Tina Turner" Title="The Best" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.576923" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Shania Twain - That Don&#x27;t Impress Me Much.mp3" FileSize="9000000">
+ <Tags Author="Shania Twain" Title="That Don&#x27;t Impress Me Much" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.480000" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Taylor Swift - Cruel Summer.mp3" FileSize="9000000">
+ <Tags Author="Taylor Swift" Title="Cruel Summer" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.468750" Key="F#m" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Temptations - My Girl.mp3" FileSize="9000000">
+ <Tags Author="Temptations" Title="My Girl" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.571429" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Dua Lipa Feat. Troye Sivan - Physical.mp3" FileSize="9000000">
+ <Tags Author="Dua Lipa Feat. Troye Sivan" Title="Physical" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.408163" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Livin&#x27; Joy - Dreamer.mp3" FileSize="9000000">
+ <Tags Author="Livin&#x27; Joy" Title="Dreamer" Genre="Dance" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.472441" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Lizzo - About Damn Time.mp3" FileSize="9000000">
+ <Tags Author="Lizzo" Title="About Damn Time" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.550459" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Strike - U Sure Do.mp3" FileSize="9000000">
+ <Tags Author="Strike" Title="U Sure Do" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.468750" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Beatles - Twist and Shout.mp3" FileSize="9000000">
+ <Tags Author="Beatles" Title="Twist and Shout" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.491803" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Technotronic - Pump Up The Jam.mp3" FileSize="9000000">
+ <Tags Author="Technotronic" Title="Pump Up The Jam" Genre="Dance" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.480000" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Big &amp; Rich - Save A Horse (Ride A Cowboy).mp3" FileSize="9000000">
+ <Tags Author="Big &amp; Rich" Title="Save A Horse (Ride A Cowboy)" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.588235" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Dolly Parton - 9 To 5.mp3" FileSize="9000000">
+ <Tags Author="Dolly Parton" Title="9 To 5" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.582524" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Olivia Dean - So Easy (To Fall In Love).mp3" FileSize="9000000">
+ <Tags Author="Olivia Dean" Title="So Easy (To Fall In Love)" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.428571" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Cyril X Moonlght X The La&#x27;s - There She Goes.mp3" FileSize="9000000">
+ <Tags Author="Cyril X Moonlght X The La&#x27;s" Title="There She Goes" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.487805" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Elton John - I&#x27;m Still Standing.mp3" FileSize="9000000">
+ <Tags Author="Elton John" Title="I&#x27;m Still Standing" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.674157" Key="Bb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kendrick Lamar - Not Like Us.mp3" FileSize="9000000">
+ <Tags Author="Kendrick Lamar" Title="Not Like Us" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.594059" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Bruce Springsteen - Dancing In The Dark.mp3" FileSize="9000000">
+ <Tags Author="Bruce Springsteen" Title="Dancing In The Dark" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.402685" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Vengaboys - Boom, Boom, Boom, Boom!!.mp3" FileSize="9000000">
+ <Tags Author="Vengaboys" Title="Boom, Boom, Boom, Boom!!" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.434783" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Luke Bryan - Country Girl (Shake It For Me).mp3" FileSize="9000000">
+ <Tags Author="Luke Bryan" Title="Country Girl (Shake It For Me)" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.566038" Key="Em" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Eurythmics - Sweet Dreams (Are Made Of This).mp3" FileSize="9000000">
+ <Tags Author="Eurythmics" Title="Sweet Dreams (Are Made Of This)" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.480000" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Robin Thicke - Blurred Lines.mp3" FileSize="9000000">
+ <Tags Author="Robin Thicke" Title="Blurred Lines" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.500000" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/ABBA - Take A Chance On Me.mp3" FileSize="9000000">
+ <Tags Author="ABBA" Title="Take A Chance On Me" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.555556" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Phats &amp; Small - Turn Around.mp3" FileSize="9000000">
+ <Tags Author="Phats &amp; Small" Title="Turn Around" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.454545" Key="F#" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Prince - Kiss.mp3" FileSize="9000000">
+ <Tags Author="Prince" Title="Kiss" Genre="Dance" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.535714" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Shakira - Waka Waka.mp3" FileSize="9000000">
+ <Tags Author="Shakira" Title="Waka Waka" Genre="Pop" />
+ <Infos PlayCount="8" />
+ <Scan Bpm="0.468750" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Pink - Raise Your Glass.mp3" FileSize="9000000">
+ <Tags Author="Pink" Title="Raise Your Glass" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.491803" Key="Cm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Lionel Richie - All Night Long (All Night).mp3" FileSize="9000000">
+ <Tags Author="Lionel Richie" Title="All Night Long (All Night)" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.550459" Key="Ab" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Steps - 5, 6, 7, 8.mp3" FileSize="9000000">
+ <Tags Author="Steps" Title="5, 6, 7, 8" Genre="Pop" />
+ <Infos PlayCount="2" />
+ <Scan Bpm="0.428571" Key="D" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Def Leppard - Pour Some Sugar On Me.mp3" FileSize="9000000">
+ <Tags Author="Def Leppard" Title="Pour Some Sugar On Me" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.705882" Key="B" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Electric Light Orchestra - Mr. Blue Sky.mp3" FileSize="9000000">
+ <Tags Author="Electric Light Orchestra" Title="Mr. Blue Sky" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.689655" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Oasis - Champagne Supernova.mp3" FileSize="9000000">
+ <Tags Author="Oasis" Title="Champagne Supernova" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.400000" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Sir Mix-A-Lot - Baby Got Back.mp3" FileSize="9000000">
+ <Tags Author="Sir Mix-A-Lot" Title="Baby Got Back" Genre="Pop" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.468750" Key="C" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Marvin Gaye - I Heard It Through The Grapevine.mp3" FileSize="9000000">
+ <Tags Author="Marvin Gaye" Title="I Heard It Through The Grapevine" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.508475" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Madness - Baggy Trousers.mp3" FileSize="9000000">
+ <Tags Author="Madness" Title="Baggy Trousers" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.416667" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/DJ Snake Feat. Lil Jon - Turn Down For What.mp3" FileSize="9000000">
+ <Tags Author="DJ Snake Feat. Lil Jon" Title="Turn Down For What" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.600000" Key="G" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/David Guetta Feat. Kid Cudi - Memories.mp3" FileSize="9000000">
+ <Tags Author="David Guetta Feat. Kid Cudi" Title="Memories" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.461538" Key="Bbm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Inner City - Good Life.mp3" FileSize="9000000">
+ <Tags Author="Inner City" Title="Good Life" Genre="Dance" />
+ <Infos PlayCount="12" />
+ <Scan Bpm="0.495868" Key="Bm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Katy Perry - Last Friday Night (T.G.I.F.).mp3" FileSize="9000000">
+ <Tags Author="Katy Perry" Title="Last Friday Night (T.G.I.F.)" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.476190" Key="Ebm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Gwen Stefani ft. Akon - The Sweet Escape.mp3" FileSize="9000000">
+ <Tags Author="Gwen Stefani ft. Akon" Title="The Sweet Escape" Genre="Pop" />
+ <Infos PlayCount="1" />
+ <Scan Bpm="0.500000" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Nelly Furtado Feat. Timbaland - Promiscuous.mp3" FileSize="9000000">
+ <Tags Author="Nelly Furtado Feat. Timbaland" Title="Promiscuous" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.487805" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Smash Mouth - I&#x27;m A Believer.mp3" FileSize="9000000">
+ <Tags Author="Smash Mouth" Title="I&#x27;m A Believer" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.483871" Key="Db" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/CeCe Peniston - Finally.mp3" FileSize="9000000">
+ <Tags Author="CeCe Peniston" Title="Finally" Genre="Dance" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.500000" Key="A" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Kesha - Tik Tok.mp3" FileSize="9000000">
+ <Tags Author="Kesha" Title="Tik Tok" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.476190" Key="Dm" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Katy Perry - I Kissed A Girl.mp3" FileSize="9000000">
+ <Tags Author="Katy Perry" Title="I Kissed A Girl" Genre="Pop" />
+ <Infos PlayCount="3" />
+ <Scan Bpm="0.461538" Key="Am" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Jacksons - Blame It On The Boogie.mp3" FileSize="9000000">
+ <Tags Author="Jacksons" Title="Blame It On The Boogie" Genre="Pop" />
+ <Infos PlayCount="5" />
+ <Scan Bpm="0.530973" Key="Eb" />
+</Song>
+<Song FilePath="/Users/dj/Music/Party/Katrina and The Waves - Walking On Sunshine.mp3" FileSize="9000000">
+ <Tags Author="Katrina and The Waves" Title="Walking On Sunshine" Genre="Pop" />
+ <Infos PlayCount="0" />
+ <Scan Bpm="0.545455" Key="Bb" />
+</Song>
+</VirtualDJ_Database>

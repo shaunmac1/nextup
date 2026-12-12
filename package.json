@@ -1,0 +1,10 @@
+{
+  "name": "nextup-vdj",
+  "version": "1.0.0",
+  "description": "Free 'what to play next' pop-up for Virtual DJ. Reads your own library and history; nothing leaves your computer.",
+  "type": "module",
+  "bin": { "nextup": "server.mjs" },
+  "scripts": { "start": "node server.mjs", "demo": "node server.mjs --demo" },
+  "license": "MIT",
+  "engines": { "node": ">=18" }
+}
