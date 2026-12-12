@@ -4,7 +4,9 @@
 
 Free and open source. No account, no subscription, and nothing leaves your computer.
 
-<p align="center"><img src="demo.gif" width="380" alt="Next Up suggesting tracks next to Virtual DJ"></p>
+<p align="center"><a href="docs/nextup-demo.mp4"><img src="docs/video-poster.jpg" width="720" alt="Watch the 40-second Next Up video"></a><br><b><a href="docs/nextup-demo.mp4">▶ Watch the 40-second video</a></b> · <a href="https://stocktap.net/nextup">stocktap.net/nextup</a></p>
+
+<p align="center"><img src="demo.gif" width="380" alt="Next Up suggesting tracks as you play"></p>
 
 ## What it does
 
