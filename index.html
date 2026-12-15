@@ -55,6 +55,10 @@ button,input{font:inherit;color:inherit}
 .s .acts{grid-column:2/-1;display:flex;gap:6px}
 .s .acts button{white-space:nowrap;border:0;background:var(--card2);border-radius:8px;height:32px;padding:0 10px;font-size:12px;font-weight:700;color:var(--dim)}
 .s .acts button:hover{color:var(--ink)}
+.cc{margin-top:12px;background:linear-gradient(160deg,#2a1f12,#17141a);border:1px solid #6b5326;border-radius:14px;padding:12px 14px}
+.cc .h{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:#e7c27d}.cc .n{font-size:16px;font-weight:800;margin:3px 0 8px}
+.cc .p{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid #ffffff12}.cc .p span{color:var(--dim)}
+.cc a{display:block;margin-top:10px;text-align:center;background:#e7c27d;color:#1a1307;font-weight:800;border-radius:10px;padding:10px;text-decoration:none}
 .star{color:#ffc83d}
 .exb{background:#5a1420;color:#ffb3c1;font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px;margin-right:4px}
 .exb.ok{background:#1d3a35;color:#9fe8d6}
@@ -89,6 +93,7 @@ body.red .tabs button.on,body.red .seg button.on{background:#ff4d4d;color:#000}
 <div class="sh"><h2>Suggestions</h2><span id="cnt"></span></div>
 <div class="tabs"><button data-t="proven" class="on">Proven<small id="cp"></small></button><button data-t="discover">Discover<small id="cd"></small></button></div>
 <div id="list"></div>
+<div class="cc" id="cc" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,19 +120,27 @@ $('theme').onclick=()=>{document.body.classList.toggle('red');localStorage.setIt
 $('req').onkeydown=async e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const r=await (await fetch('/addreq?q='+encodeURIComponent(e.target.value))).json();
   e.target.value='';e.target.placeholder=r.ok?'Added: '+r.name:'Not in the crates. Try artist + title';last='';tick();};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;await fetch(`/${b.dataset.rm}?k=${encodeURIComponent(b.dataset.k)}`);last='';tick();});
+
+// Always point to the full StockTap Crates: the crate this song belongs to, plus 3 picks from it that mix in.
+let ccKey='';async function crateCard(now){const k=now?(now.a+'|'+now.t):'none';if(k===ccKey)return;ccKey=k;
+  try{const u=now?`https://stocktap.net/crates-for-assets/hint?a=${encodeURIComponent(now.a||'')}&t=${encodeURIComponent(now.t||'')}&bpm=${now.bpm||''}&cam=${encodeURIComponent(now.cam||'')}`:'https://stocktap.net/crates-for-assets/hint?t=';
+    const h=await (await fetch(u)).json();if(!h.crate)return;
+    $('cc').innerHTML=`<div class="h">FROM STOCKTAP CRATES</div><div class="n">${now&&h.known?'This one’s in ':'Try '}“${esc(h.crate.name)}” · ${h.crate.tracks} ranked tracks</div>`+
+      h.picks.map(p=>`<div class="p"><div>${esc(p.t)} <span>${esc(p.a)}</span></div><span>${p.bpm||''}${p.cam?' · '+esc(p.cam):''}</span></div>`).join('')+
+      `<a href="${h.url}" target="_blank" rel="noopener">Get every crate, ranked for UK crowds →</a>`;$('cc').hidden=false;}catch(e){}}
 async function tick(){
   try{
     const d=await (await fetch(`/api?dir=${dir}&clean=${clean?1:0}&n=${n}&tab=${tab}&range=${range}&q=${encodeURIComponent(q)}`,{cache:'no-store'})).json();
     $('live').classList.toggle('on',!!d.live);$('live').innerHTML=`<i></i>${esc((d.sources||[]).join(' + ').toUpperCase())} · ${d.live&&d.now?'LIVE':'WAITING'}`;
     if(d.boot&&window.__b&&d.boot!==window.__b){location.reload();return;}window.__b=d.boot;
     const sig=JSON.stringify(d);if(sig===last)return;last=sig;
-    if(!d.now){$('decks').innerHTML='<p class="wait">Nothing played tonight yet.<br>Start a track in '+esc((d.sources||['your DJ software']).join(' or '))+'.<br><small>Or search for the song you\'re playing and tap ▶ Playing now.</small></p>';$('list').innerHTML=(d.found||[]).map(x=>`<div class="s" data-k="${esc(x.k)}">${kb(x.cam,null)}<div><div class="t">${esc(x.t)}</div><div class="a">${esc(x.a)}</div></div><div class="bp"><div class="big">${x.bpm||'–'}</div></div><div class="acts"><button data-act="playing">▶ Playing now</button></div></div>`).join('');$('cnt').textContent='';return;}
+    if(!d.now){crateCard(null);$('decks').innerHTML='<p class="wait">Nothing played tonight yet.<br>Start a track in '+esc((d.sources||['your DJ software']).join(' or '))+'.<br><small>Or search for the song you\'re playing and tap ▶ Playing now.</small></p>';$('list').innerHTML=(d.found||[]).map(x=>`<div class="s" data-k="${esc(x.k)}">${kb(x.cam,null)}<div><div class="t">${esc(x.t)}</div><div class="a">${esc(x.a)}</div></div><div class="bp"><div class="big">${x.bpm||'–'}</div></div><div class="acts"><button data-act="playing">▶ Playing now</button></div></div>`).join('');$('cnt').textContent='';return;}
     let h='';
     if(d.prev)h+=deckRow(d.prev,'BEFORE','');
     if(d.fit)h+=`<div class="fit"><span class="pill ${d.fit.ok?'':'no'}">${d.fit.ok?'✓ FIT':'✗ CLASH'}</span>${esc([d.prev.cam&&d.now.cam?d.prev.cam+' → '+d.now.cam:'',d.fit.bpm!==null?d.fit.bpm+' BPM APART':''].filter(Boolean).join(' · '))}<span style="margin-left:auto">RATE MIX<button class="rt ${d.rate>0?'on':''}" data-rate="${d.rate>0?0:1}">👍</button><button class="rt ${d.rate<0?'on':''}" data-rate="${d.rate<0?0:-1}">👎</button></span></div>`;
     if(d.clean&&d.now.ex)h+=`<div class="fit"><span class="pill no">⚠ EXPLICIT</span>Playing now has explicit lyrics</div>`;
     h+=deckRow(d.now,(d.now.banned?'⊘ ON YOUR NEVER LIST · ':'NOW PLAYING · ')+esc(d.now.time),'now'+(d.now.banned?' banned':''));
-    h+=arcSvg(d.arc||[]);$('decks').innerHTML=h;
+    h+=arcSvg(d.arc||[]);$('decks').innerHTML=h;crateCard(d.now);
     $('reqs').innerHTML=(d.reqs||[]).map(r=>`<span class="${r.done?'done':''}">${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="must" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('')||'<small style="color:var(--dim)">None yet. Requests jump up the list when they fit.</small>';
     $('prepbox').hidden=!(d.preps||[]).length;$('preps').innerHTML=(d.preps||[]).map(r=>`<span>${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="prep" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('');
     $('cp').textContent=d.counts.proven;$('cd').textContent=d.counts.discover;
