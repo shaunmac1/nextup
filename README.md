@@ -28,12 +28,16 @@ Free and open source. No account, no subscription, and nothing leaves your compu
 
 ## Install (2 minutes)
 
-1. Install **Node.js** (free) from <https://nodejs.org>.
-2. Download this project (green **Code** button → **Download ZIP**) and unzip it.
-3. Start it:
-   - **Mac:** double-click **Start Next Up.command**. The first time, it builds a small window that floats on top of Virtual DJ.
-   - **Windows:** double-click **Start Next Up (Windows).bat**.
-4. Play a track. Next Up finds Virtual DJ, Serato, Traktor and rekordbox on its own.
+**Mac: nothing else to install.**
+
+1. Download **[Next Up for Mac](https://github.com/shaunmac1/nextup/releases/latest/download/Next-Up-for-Mac.zip)** and double-click the zip.
+2. Drag **Next Up** into your **Applications** folder and open it.
+3. The first time, your Mac will say it can't check the app (it's free, so it isn't signed with a paid Apple account). Click **Done**, then go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
+4. Play a track. Next Up finds Virtual DJ, Serato, Traktor and rekordbox on its own and floats on top of your DJ software.
+
+Works on Apple Silicon and Intel Macs. Your lists (Requests, Never, ratings) are kept in `Documents/Next Up`.
+
+**Windows: one-click app coming soon.** Until then you can run it the old way: install **Node.js** (free) from <https://nodejs.org>, download this project (green **Code** button › **Download ZIP**), unzip it and double-click **Start Next Up (Windows).bat**.
 
 Want to look first? Run `node server.mjs --demo` and open <http://localhost:8787>.
 
