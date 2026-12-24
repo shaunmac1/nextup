@@ -5,122 +5,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Next Up: what to play next</title>
 <style>
-:root{color-scheme:dark;--bg:#141416;--card:#1e1e22;--card2:#26262b;--line:#303036;--ink:#f3f3f5;--dim:#9a9aa3;--teal:#5fd0b6;--tealbg:#1f4a42;--hot:#ff3d8b;--warn:#f0a43c;--sc:#ff7a00}
+:root{color-scheme:dark;--bg:#0f1115;--panel:#181b21;--panel2:#20242c;--edge:#2b3039;--ink:#eef0f3;--soft:#8d94a1;--go:#7bd88f;--gobg:#1c3524;--stop:#ff8a65;--stopbg:#3a2219;--acc:#4fa3ff;--accbg:#16304d;--gold:#ffc857}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.3 -apple-system,system-ui,sans-serif;padding:10px}
+[hidden]{display:none!important}
+.tr.best{border:1px solid var(--acc)}.tr.best .no{background:var(--acc);color:#06121f}
+.bestlab{font-size:11px;font-weight:700;color:var(--acc);margin-bottom:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,system-ui,sans-serif;padding:12px}
 button,input{font:inherit;color:inherit}
-.hd{display:flex;align-items:center;gap:6px;margin:2px 2px 10px}
-.logo{font-weight:900;font-size:22px;letter-spacing:-.03em}.logo b{color:var(--hot)}
-.live{margin-left:auto;font-size:10px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-weight:800;color:var(--dim)}
-.live i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dim);margin:0 6px 1px}
-.live.on{color:var(--ink)}.live.on i{background:var(--teal)}
-.decks{background:var(--card);border-radius:14px;padding:4px 12px}
-.dk{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:9px 0}
-.dk .l{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--dim)}
-.dk .t{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk .a{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk.now{border-left:3px solid var(--teal);padding-left:10px;margin-left:-12px}
-.dk.now .l{color:var(--teal)}
-.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
-.kb{min-width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:15px;border:1.5px solid var(--line);line-height:1}
-.kb small{display:block;font-size:11px;text-align:center}
-.kb.ok{background:var(--tealbg);border-color:var(--teal);color:#c9f5ea}
-.kb.bad{border-color:#5a3a3a;color:#e0a0a0}
-.fit{display:flex;gap:8px;align-items:center;background:var(--card2);border-radius:9px;padding:7px 10px;font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--dim)}
-.pill{background:var(--tealbg);color:var(--teal);padding:3px 8px;border-radius:6px;letter-spacing:.04em}
-.pill.no{background:#4a2a2a;color:#f0a0a0}
-.row{display:flex;gap:8px;margin-top:10px}
-#q{flex:1;height:42px;border-radius:11px;border:0;background:var(--card);padding:0 12px}
-.tempo{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:11px;padding:6px 10px;margin-top:8px;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--dim)}
-.tempo input{flex:1;accent-color:#fff}
-.tempo b{color:var(--ink);font-size:15px;min-width:34px;text-align:right}
-.seg{display:flex;gap:4px}
-.seg button{border:0;background:var(--card2);border-radius:8px;height:30px;min-width:34px;font-weight:700;font-size:12px}
-.seg button.on{background:#fff;color:#111}
-.sh{display:flex;align-items:baseline;justify-content:space-between;margin:14px 2px 8px}
-.sh h2{font-size:18px;margin:0}.sh span{color:var(--dim);font-size:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.tabs button{height:40px;border-radius:10px;border:0;background:var(--card);font-weight:700}
-.tabs button.on{background:#f4efe6;color:#111}
-.tabs small{opacity:.6;margin-left:6px}
-.s{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:13px;padding:10px;margin-bottom:7px}
-.s .t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s .a{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s .m{font-size:12px;color:var(--dim);margin-top:2px}
-.s .m .g{color:var(--teal);font-weight:700}.s .m .r{color:#e59a9a;font-weight:700}
-.s .bp{text-align:right}.s .bp .big{font-size:22px}.s .bp small{display:block;color:var(--dim);font-size:11px}
-.s .wh{grid-column:2/-1;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;overflow-wrap:anywhere}
-.wh.folder{background:#1d3a35}.wh.sc{background:#3d2a16}.wh.none{background:#3a1d26}
-.wh .f{display:block;color:var(--dim);font-weight:400;font-size:11.5px}
-.s .acts{grid-column:2/-1;display:flex;gap:6px}
-.s .acts button{white-space:nowrap;border:0;background:var(--card2);border-radius:8px;height:32px;padding:0 10px;font-size:12px;font-weight:700;color:var(--dim)}
-.s .acts button:hover{color:var(--ink)}
-.cc{margin-top:12px;background:linear-gradient(160deg,#2a1f12,#17141a);border:1px solid #6b5326;border-radius:14px;padding:12px 14px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.brand{font-weight:900;font-size:20px;letter-spacing:-.02em}.brand span{color:var(--acc)}
+.stat{margin-left:auto;font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stat i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--soft);margin-right:6px;vertical-align:0}
+.stat.on{color:var(--ink)}.stat.on i{background:var(--go)}
+.gear{border:1px solid var(--edge);background:none;border-radius:20px;height:30px;padding:0 12px;font-size:12px;font-weight:700;color:var(--soft);flex:none}
+.gear.on{border-color:var(--acc);color:var(--acc)}
+.drawer{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin-bottom:12px;display:grid;gap:10px}
+.drawer label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.drawer input[type=range]{flex:1;accent-color:var(--acc)}
+.drawer .v{min-width:44px;text-align:right;font-weight:700}
+.sw{border:1px solid var(--edge);background:var(--panel2);border-radius:20px;height:28px;padding:0 12px;font-size:12px;font-weight:700}
+.sw.on{background:var(--acc);border-color:var(--acc);color:#06121f}
+.hero{background:var(--panel);border-radius:16px;padding:14px;border:1px solid var(--edge)}
+.hero .lab{font-size:11px;color:var(--go);font-weight:700}
+.hero .ti{font-size:21px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .ar{color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .facts{display:flex;gap:16px;margin-top:10px}
+.hero .facts div{font-size:11px;color:var(--soft)}.hero .facts b{display:block;font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero.blocked{border-color:var(--stop);background:var(--stopbg)}.hero.blocked .lab{color:var(--stop)}
+.from{margin-top:12px;padding-top:10px;border-top:1px dashed var(--edge);font-size:12.5px;color:var(--soft)}
+.from .verdict{display:inline-block;font-weight:700;padding:1px 8px;border-radius:20px;margin-right:6px}
+.verdict.good{background:var(--gobg);color:var(--go)}.verdict.bad{background:var(--stopbg);color:var(--stop)}
+.from .rate{display:flex;align-items:center;gap:6px;margin-top:8px}
+.rt{border:1px solid var(--edge);background:none;border-radius:20px;height:26px;padding:0 10px;font-size:12px}.rt.on{background:var(--accbg);border-color:var(--acc)}
+.night{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--soft)}.night svg{flex:1;height:24px}
+.way{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:6px;align-items:center;margin-top:12px;font-size:12px;color:var(--soft)}
+.way button{border:1px solid var(--edge);background:var(--panel);border-radius:10px;height:36px;font-weight:700;font-size:13px}
+.way button.on{background:var(--accbg);border-color:var(--acc);color:#cfe5ff}
+.box{margin-top:10px;background:var(--panel);border-radius:12px;padding:8px}
+.box input{width:100%;height:38px;border-radius:9px;border:0;background:var(--panel2);padding:0 10px}
+.box h3{margin:2px 2px 6px;font-size:12px;color:var(--soft);font-weight:700}
+.chips{margin-top:6px}.chips span{display:inline-block;background:var(--panel2);border-radius:20px;padding:3px 10px;margin:2px 4px 2px 0;font-size:12.5px}
+.chips span.done{text-decoration:line-through;opacity:.5}
+.chips span button{border:0;background:none;color:var(--soft);padding:0 0 0 6px;cursor:pointer}
+.chips small{color:var(--soft)}
+.rq{display:flex;gap:8px;align-items:flex-start;background:var(--panel2);border-radius:10px;padding:7px 10px;margin-top:6px;font-size:13px}.rq>div{flex:1;min-width:0}.rq small{color:var(--soft)}
+.rq .how{font-size:12px;color:var(--soft);margin-top:2px}.rq .how .ok{color:var(--go);font-weight:700}.rq .how .far{color:var(--stop)}.rq.done{opacity:.5}
+.rq>button{border:0;background:none;color:var(--soft);font-size:16px;cursor:pointer}.via{border:0;background:none;color:var(--acc);font-weight:700;font-size:12px;padding:0 0 0 4px}
+.why{grid-column:2/-1;font-size:12px;color:var(--ink);opacity:.85}
+.set{margin-top:10px;font-size:12.5px}.set summary{cursor:pointer;color:var(--acc);font-weight:700}.set ol{margin:6px 0 0;padding-left:20px;max-height:220px;overflow:auto}.set li{padding:2px 0}.set li small{color:var(--soft)}
+body.big{font-size:16px}body.big .hero .ti{font-size:28px}body.big .tr .ti{font-size:19px}body.big .tr .bpm{font-size:22px}body.big .do button{font-size:15px;padding:8px 10px 8px 0}body.big .tags,body.big .loc,body.big .why{font-size:14px}
+.keys{font-size:12px;color:var(--soft)}.keys kbd{background:var(--panel2);border:1px solid var(--edge);border-radius:4px;padding:0 5px;font:inherit;color:var(--ink)}
+.hl{display:flex;align-items:center;gap:14px;margin:16px 2px 8px}
+.hl h2{font-size:17px;margin:0}
+.pick{display:flex;gap:14px}.pick button{border:0;background:none;padding:4px 0;font-weight:700;color:var(--soft);border-bottom:2px solid transparent}
+.pick button.on{color:var(--ink);border-color:var(--acc)}.pick small{opacity:.6;margin-left:4px}
+.hl .cnt{margin-left:auto;color:var(--soft);font-size:12px}
+.tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:6px;align-items:start}
+.tr .no{width:28px;height:28px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--soft)}
+.tr .ti{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .ar{color:var(--soft);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .bpm{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}.tr .bpm small{display:block;font-weight:400;font-size:11px;color:var(--soft)}
+.tags{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:5px;font-size:11.5px}
+.tags span{background:var(--panel2);border-radius:6px;padding:2px 7px;color:var(--soft)}
+.tags .k.good{background:var(--gobg);color:var(--go)}.tags .k.bad{background:var(--stopbg);color:var(--stop)}
+.tags .mine{color:var(--gold)}
+.loc{grid-column:2/-1;font-size:12px;color:var(--soft);overflow-wrap:anywhere}.loc.none{color:var(--stop)}
+.do{grid-column:2/-1;display:flex;gap:4px;flex-wrap:wrap}
+.do button{border:0;background:none;color:var(--acc);font-size:12.5px;font-weight:700;padding:4px 8px 4px 0;white-space:nowrap}
+.do button.on{color:var(--gold)}.do button.mute{color:var(--soft)}
+.badge{font-size:10px;font-weight:900;padding:1px 5px;border-radius:4px;margin-right:5px;vertical-align:1px}
+.badge.ex{background:#4a1520;color:#ffb3c1}.badge.cl{background:var(--gobg);color:var(--go)}.badge.ask{background:var(--gold);color:#111}
+.star{color:var(--gold)}
+.wait{color:var(--soft);text-align:center;padding:36px 10px}
+.cc{margin-top:14px;background:linear-gradient(160deg,#2a1f12,#17141a);border:1px solid #6b5326;border-radius:14px;padding:12px 14px}
 .cc .h{font-size:10.5px;letter-spacing:.12em;font-weight:800;color:#e7c27d}.cc .n{font-size:16px;font-weight:800;margin:3px 0 8px}
-.cc .p{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid #ffffff12}.cc .p span{color:var(--dim)}
+.cc .p{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px solid #ffffff12}.cc .p span{color:var(--soft)}
 .cc a{display:block;margin-top:10px;text-align:center;background:#e7c27d;color:#1a1307;font-weight:800;border-radius:10px;padding:10px;text-decoration:none}
-.star{color:#ffc83d}
-.exb{background:#5a1420;color:#ffb3c1;font-size:10px;font-weight:900;padding:2px 5px;border-radius:5px;margin-right:4px}
-.exb.ok{background:#1d3a35;color:#9fe8d6}
-#cln.on{background:#ffc83d;color:#111}
-.own{color:#ffc83d;font-weight:700}
-.wait{color:var(--dim);text-align:center;padding:40px 10px}
-.dk.banned{background:#5a1420;border-radius:10px;padding-left:10px;margin-left:-12px}
-.reqtag{background:#ffc83d;color:#111;font-size:10px;font-weight:900;padding:2px 6px;border-radius:5px;margin-right:4px;letter-spacing:.06em}
-.s .acts button.on{background:var(--tealbg);color:var(--teal)}
-.strip{background:var(--card);border-radius:11px;padding:8px 10px;margin-top:8px;font-size:12.5px}
-.strip b{font-size:11px;letter-spacing:.1em;color:var(--dim);display:block;margin-bottom:4px}
-.strip span{display:inline-block;background:var(--card2);border-radius:6px;padding:3px 7px;margin:2px 4px 2px 0}
-.strip span.done{text-decoration:line-through;opacity:.5}
-.strip span button{border:0;background:none;color:var(--dim);padding:0 0 0 4px;cursor:pointer}
-#req{flex:1;height:38px;border-radius:10px;border:0;background:var(--card2);padding:0 10px}
-.arc{display:flex;align-items:center;gap:8px;padding:6px 0 8px;font-size:10.5px;letter-spacing:.12em;font-weight:800;color:var(--dim)}.arc svg{flex:1;height:26px}
-.rt{border:0;background:var(--card);border-radius:7px;height:24px;padding:0 7px;font-size:12px;margin-left:4px}.rt.on{background:var(--tealbg)}
-.th{border:0;background:var(--card);border-radius:8px;height:28px;padding:0 9px;font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap;flex:none}
-body.red{--bg:#0a0000;--card:#1a0505;--card2:#260808;--line:#3a0d0d;--ink:#ff6b6b;--dim:#a04040;--teal:#ff4d4d;--tealbg:#3a0b0b;--hot:#ff3030}
-body.red .tabs button.on,body.red .seg button.on{background:#ff4d4d;color:#000}
+body.dim{--bg:#100c05;--panel:#1a140a;--panel2:#241b0e;--edge:#3a2c14;--ink:#ffcf8a;--soft:#a8834a;--acc:#ffb347;--accbg:#3a2a10;--go:#e8c26a;--gobg:#2e2410}
 </style>
 </head>
 <body>
-<div class="hd"><div class="logo">next<b>up</b></div><div class="live" id="live"><i></i>…</div><button class="th" id="cln">Clean OFF</button><button class="th" id="theme" title="Booth red theme">Red</button></div>
-<div id="decks" class="decks"><p class="wait">Waiting for your DJ software…</p></div>
-<div class="row"><input id="q" type="search" placeholder="Search your library" autocomplete="off"></div>
-<div class="strip"><b>REQUESTS · MUST PLAY</b><div class="row" style="margin:0 0 4px"><input id="req" placeholder="Someone asks for a song? Type it, press Enter"></div><div id="reqs"></div></div>
-<div class="strip" id="prepbox" hidden><b>PREPARE LIST · saved as the playlist “Next Up - Prepare”</b><div id="preps"></div></div>
-<div class="tempo">TEMPO <input id="rng" type="range" min="3" max="12" value="9"><b id="rv">±9%</b>
-  <div class="seg" id="seg"><button data-n="8" class="on">8</button><button data-n="15">15</button></div></div>
-<div class="tempo">ENERGY <div class="seg" id="dir" style="flex:1"><button data-d="down" style="flex:1">⬇ Cool down</button><button data-d="keep" class="on" style="flex:1">→ Keep it</button><button data-d="up" style="flex:1">⬆ Build</button></div></div>
-<div class="sh"><h2>Suggestions</h2><span id="cnt"></span></div>
-<div class="tabs"><button data-t="proven" class="on">Proven<small id="cp"></small></button><button data-t="discover">Discover<small id="cd"></small></button></div>
+<div class="top"><div class="brand">next<span>up</span></div><div class="stat" id="live"><i></i>…</div><button class="gear" id="gear">Settings</button></div>
+<div class="drawer" id="drawer" hidden>
+  <label>Clean versions only <button class="sw" id="cln">Off</button></label>
+  <label>Low-light colours for dark rooms <button class="sw" id="theme">Off</button></label>
+  <label>BPM window <input id="rng" type="range" min="3" max="12" value="9"><span class="v" id="rv">±9%</span></label>
+  <label>Big text, for reading from across the booth <button class="sw" id="big">Off</button></label>
+  <label>How many picks <span class="chips" id="seg" style="margin:0"><button class="sw" data-n="8">8</button> <button class="sw" data-n="15">15</button></span></label>
+  <div class="keys">Keyboard: <kbd>/</kbd> search · <kbd>R</kbd> add a request · <kbd>1</kbd>–<kbd>9</kbd> shortlist that pick · <kbd>Esc</kbd> clear search</div>
+</div>
+<div id="decks"><p class="wait">Waiting for your DJ software…</p></div>
+<div class="way" id="dir"><span>Where next?</span><button data-d="down">Calm it</button><button data-d="keep">Hold it</button><button data-d="up">Lift it</button></div>
+<div class="box"><input id="q" type="search" placeholder="Search your library" autocomplete="off"></div>
+<div class="box"><h3>Requests <small>· we work out how to get there</small></h3><input id="req" placeholder="Someone asks for a song? Type it, press Enter"><div class="chips" id="reqs"></div></div>
+<div class="box" id="prepbox" hidden><h3>Shortlist · saved as the playlist “Next Up - Shortlist”</h3><div class="chips" id="preps"></div></div>
+<div class="hl"><h2>Play next</h2><div class="pick" id="tabs"><button data-t="proven">Floor fillers<small id="cp"></small></button><button data-t="discover">Hidden gems<small id="cd"></small></button></div><span class="cnt" id="cnt"></span></div>
 <div id="list"></div>
 <div class="cc" id="cc" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let dir=localStorage.getItem('nu-dir')||'keep',clean=localStorage.getItem('nu-clean')==='1',tab=localStorage.getItem('nu-tab')||'proven',range=+(localStorage.getItem('nu-range')||9),n=+(localStorage.getItem('nu-n')||8),q='',last='';
-$('rng').value=range;$('rv').textContent=(range>=12?'any':'±'+range+'%');
-document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
-$('rng').oninput=e=>{range=+e.target.value;$('rv').textContent=(range>=12?'any':'±'+range+'%');localStorage.setItem('nu-range',range);last='';tick();};
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;localStorage.setItem('nu-tab',tab);document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));last='';tick();};
-$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;n=+b.dataset.n;localStorage.setItem('nu-n',n);document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));last='';tick();};
-document.querySelectorAll('#dir button').forEach(b=>b.classList.toggle('on',b.dataset.d===dir));
-$('dir').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;localStorage.setItem('nu-dir',dir);document.querySelectorAll('#dir button').forEach(x=>x.classList.toggle('on',x===b));last='';tick();};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let dir=LS.get('nu-dir')||'keep',clean=LS.get('nu-clean')==='1',tab=LS.get('nu-tab')||'proven',range=+(LS.get('nu-range')||9),n=+(LS.get('nu-n')||8),q='',last='';
+const mark=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.classList.toggle('on',String(b.dataset[attr])===String(val)));
+const showRange=()=>{$('rng').value=range;$('rv').textContent=(range>=12?'any':'±'+range+'%');};showRange();
+mark('#tabs button','t',tab);mark('#seg button','n',n);mark('#dir button','d',dir);
+$('gear').onclick=()=>{const d=$('drawer');d.hidden=!d.hidden;$('gear').classList.toggle('on',!d.hidden);};
+$('rng').oninput=e=>{range=+e.target.value;showRange();LS.set('nu-range',range);last='';tick();};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;LS.set('nu-tab',tab);mark('#tabs button','t',tab);last='';tick();};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;n=+b.dataset.n;LS.set('nu-n',n);mark('#seg button','n',n);last='';tick();};
+$('dir').onclick=e=>{const b=e.target.closest('button');if(!b)return;dir=b.dataset.d;LS.set('nu-dir',dir);mark('#dir button','d',dir);last='';tick();};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rate]');if(!b)return;await fetch('/rate?v='+b.dataset.rate);last='';tick();});
-function arcSvg(a){const v=a.map(x=>x??2.4),w=200,h=26,n=v.length;if(n<2)return '';const pts=v.map((y,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-2-(y-1)/3*(h-4)).toFixed(1)}`).join(' ');return `<div class="arc">TONIGHT'S ENERGY<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--teal)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;}
+function nightLine(a){const v=a.map(x=>x??2.4),w=200,h=24,c=v.length;if(c<2)return '';const pts=v.map((y,i)=>`${(i/(c-1)*w).toFixed(1)},${(h-2-(y-1)/3*(h-4)).toFixed(1)}`).join(' ');return `<div class="night">Energy so far<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>`;}
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value;last='';tick();},150);};
-const kb=(cam,ok)=>`<div class="kb ${ok===null||ok===undefined?'':ok?'ok':'bad'}">${esc(cam||'–')}${ok?'<small>✓</small>':''}</div>`;
-function deckRow(d,label,cls){return `<div class="dk ${cls}"><div><div class="l">${label}</div><div class="t">${esc(d.t)}</div><div class="a">${esc(d.a)}</div></div><div class="big">${d.bpm||'–'}</div>${kb(d.cam,cls==='now'?true:null)}</div>`;}
-$('list').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.s').dataset.k;
-  await fetch(`/${b.dataset.act}?k=${encodeURIComponent(k)}`);if(b.dataset.act==='playing'){$('q').value='';q='';}else if(b.dataset.act!=='prep')b.closest('.s').style.opacity=.3;last='';setTimeout(tick,150);};
-const setC=()=>{$('cln').textContent='Clean '+(clean?'ON':'OFF');$('cln').classList.toggle('on',clean);};setC();
-$('cln').onclick=()=>{clean=!clean;localStorage.setItem('nu-clean',clean?'1':'0');setC();last='';tick();};
-if(localStorage.getItem('nu-red')==='1')document.body.classList.add('red');
-$('theme').onclick=()=>{document.body.classList.toggle('red');localStorage.setItem('nu-red',document.body.classList.contains('red')?'1':'0');};
+function keyTag(x){if(!x.cam)return '';const t=x.compat?'good':x.compat===0?'bad':'';const why=x.key?(x.compat===0?'key clash':x.key.toLowerCase()):'';return `<span class="k ${t}">${esc(x.cam)}${why?' · '+esc(why):''}</span>`;}
+$('list').onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const k=b.closest('.tr').dataset.k;
+  await fetch(`/${b.dataset.act}?k=${encodeURIComponent(k)}`);if(b.dataset.act==='playing'){$('q').value='';q='';}else if(b.dataset.act!=='prep')b.closest('.tr').style.opacity=.3;last='';setTimeout(tick,150);};
+const setC=()=>{$('cln').textContent=clean?'On':'Off';$('cln').classList.toggle('on',clean);};setC();
+$('cln').onclick=()=>{clean=!clean;LS.set('nu-clean',clean?'1':'0');setC();last='';tick();};
+const setT=()=>{const on=document.body.classList.contains('dim');$('theme').textContent=on?'On':'Off';$('theme').classList.toggle('on',on);};
+if(LS.get('nu-red')==='1'||LS.get('nu-dim')==='1')document.body.classList.add('dim');setT();
+$('theme').onclick=()=>{document.body.classList.toggle('dim');LS.set('nu-dim',document.body.classList.contains('dim')?'1':'0');LS.set('nu-red','0');setT();};
+let setOpen=false;document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('set'))setOpen=e.target.open;},true);
+const setB=()=>{const on=document.body.classList.contains('big');$('big').textContent=on?'On':'Off';$('big').classList.toggle('on',on);};
+if(LS.get('nu-big')==='1')document.body.classList.add('big');setB();
+$('big').onclick=()=>{document.body.classList.toggle('big');LS.set('nu-big',document.body.classList.contains('big')?'1':'0');setB();};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act2]');if(!b)return;await fetch(`/${b.dataset.act2}?k=${encodeURIComponent(b.dataset.k)}`);last='';tick();});
+document.addEventListener('keydown',async e=>{const t=e.target.tagName;if(e.key==='Escape'){if(q||$('q').value){$('q').value='';q='';last='';tick();}e.target.blur&&e.target.blur();return;}
+  if(t==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();$('q').focus();}else if(e.key==='r'||e.key==='R'){e.preventDefault();$('req').focus();}
+  else if(/^[1-9]$/.test(e.key)){const row=document.querySelectorAll('#list .tr')[+e.key-1];if(row){const b=row.querySelector('button[data-act="prep"]');b&&b.click();}}});
 $('req').onkeydown=async e=>{if(e.key!=='Enter'||!e.target.value.trim())return;const r=await (await fetch('/addreq?q='+encodeURIComponent(e.target.value))).json();
-  e.target.value='';e.target.placeholder=r.ok?'Added: '+r.name:'Not in the crates. Try artist + title';last='';tick();};
+  e.target.value='';e.target.placeholder=r.ok?'Added: '+r.name:'Not found. Try artist + title';last='';tick();};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rm]');if(!b)return;await fetch(`/${b.dataset.rm}?k=${encodeURIComponent(b.dataset.k)}`);last='';tick();});
-
 // Always point to the full StockTap Crates: the crate this song belongs to, plus 3 picks from it that mix in.
 let ccKey='';async function crateCard(now){const k=now?(now.a+'|'+now.t):'none';if(k===ccKey)return;ccKey=k;
   try{const u=now?`https://stocktap.net/crates-for-assets/hint?a=${encodeURIComponent(now.a||'')}&t=${encodeURIComponent(now.t||'')}&bpm=${now.bpm||''}&cam=${encodeURIComponent(now.cam||'')}`:'https://stocktap.net/crates-for-assets/hint?t=';
@@ -131,26 +148,30 @@ let ccKey='';async function crateCard(now){const k=now?(now.a+'|'+now.t):'none';
 async function tick(){
   try{
     const d=await (await fetch(`/api?dir=${dir}&clean=${clean?1:0}&n=${n}&tab=${tab}&range=${range}&q=${encodeURIComponent(q)}`,{cache:'no-store'})).json();
-    $('live').classList.toggle('on',!!d.live);$('live').innerHTML=`<i></i>${esc((d.sources||[]).join(' + ').toUpperCase())} · ${d.live&&d.now?'LIVE':'WAITING'}`;
+    $('live').classList.toggle('on',!!d.live);$('live').innerHTML=`<i></i>${esc((d.sources||[]).join(' + '))} · ${d.live&&d.now?'following your set':'waiting'}`;
     if(d.boot&&window.__b&&d.boot!==window.__b){location.reload();return;}window.__b=d.boot;
     const sig=JSON.stringify(d);if(sig===last)return;last=sig;
-    if(!d.now){crateCard(null);$('decks').innerHTML='<p class="wait">Nothing played tonight yet.<br>Start a track in '+esc((d.sources||['your DJ software']).join(' or '))+'.<br><small>Or search for the song you\'re playing and tap ▶ Playing now.</small></p>';$('list').innerHTML=(d.found||[]).map(x=>`<div class="s" data-k="${esc(x.k)}">${kb(x.cam,null)}<div><div class="t">${esc(x.t)}</div><div class="a">${esc(x.a)}</div></div><div class="bp"><div class="big">${x.bpm||'–'}</div></div><div class="acts"><button data-act="playing">▶ Playing now</button></div></div>`).join('');$('cnt').textContent='';return;}
-    let h='';
-    if(d.prev)h+=deckRow(d.prev,'BEFORE','');
-    if(d.fit)h+=`<div class="fit"><span class="pill ${d.fit.ok?'':'no'}">${d.fit.ok?'✓ FIT':'✗ CLASH'}</span>${esc([d.prev.cam&&d.now.cam?d.prev.cam+' → '+d.now.cam:'',d.fit.bpm!==null?d.fit.bpm+' BPM APART':''].filter(Boolean).join(' · '))}<span style="margin-left:auto">RATE MIX<button class="rt ${d.rate>0?'on':''}" data-rate="${d.rate>0?0:1}">👍</button><button class="rt ${d.rate<0?'on':''}" data-rate="${d.rate<0?0:-1}">👎</button></span></div>`;
-    if(d.clean&&d.now.ex)h+=`<div class="fit"><span class="pill no">⚠ EXPLICIT</span>Playing now has explicit lyrics</div>`;
-    h+=deckRow(d.now,(d.now.banned?'⊘ ON YOUR NEVER LIST · ':'NOW PLAYING · ')+esc(d.now.time),'now'+(d.now.banned?' banned':''));
-    h+=arcSvg(d.arc||[]);$('decks').innerHTML=h;crateCard(d.now);
-    $('reqs').innerHTML=(d.reqs||[]).map(r=>`<span class="${r.done?'done':''}">${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="must" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('')||'<small style="color:var(--dim)">None yet. Requests jump up the list when they fit.</small>';
+    if(!d.now){crateCard(null);$('decks').innerHTML='<div class="hero"><p class="wait">Nothing played tonight yet.<br>Start a track in '+esc((d.sources||['your DJ software']).join(' or '))+'.<br><small>Or search for the song you\'re playing and tap ▶ On now.</small></p></div>';$('list').innerHTML=(d.found||[]).map((x,i)=>`<div class="tr" data-k="${esc(x.k)}"><div class="no">${i+1}</div><div><div class="ti">${esc(x.t)}</div><div class="ar">${esc(x.a)}</div></div><div class="bpm">${x.bpm||'–'}<small>BPM</small></div><div class="tags">${x.cam?`<span>${esc(x.cam)}</span>`:''}</div><div class="do"><button data-act="playing">▶ On now</button></div></div>`).join('');$('cnt').textContent='';return;}
+    const nw=d.now;let h=`<div class="hero${nw.banned?' blocked':''}"><div class="lab">${nw.banned?'⊘ This one is on your blocked list':'On now'} · ${esc(nw.time)}</div><div class="ti">${esc(nw.t)}</div><div class="ar">${esc(nw.a)}</div>
+      <div class="facts"><div><b>${nw.bpm||'–'}</b>BPM</div><div><b>${esc(nw.cam||'–')}</b>key</div><div><b>${d.played}</b>played tonight</div></div>`;
+    if(d.clean&&nw.ex)h+=`<div class="from"><span class="verdict bad">Explicit</span>This version has explicit lyrics</div>`;
+    if(d.prev){const parts=[d.prev.cam&&nw.cam?d.prev.cam+' to '+nw.cam:'',d.fit&&d.fit.bpm!==null?d.fit.bpm+' BPM gap':''].filter(Boolean).join(', ');
+      h+=`<div class="from">${d.fit?`<span class="verdict ${d.fit.ok?'good':'bad'}">${d.fit.ok?'Smooth mix':'Rough mix'}</span>`:''}from <b>${esc(d.prev.t)}</b> · ${esc(d.prev.a)}${parts?' ('+esc(parts)+')':''}
+        ${d.fit?`<div class="rate">Did that mix work?<button class="rt ${d.rate>0?'on':''}" data-rate="${d.rate>0?0:1}">👍 Yes</button><button class="rt ${d.rate<0?'on':''}" data-rate="${d.rate<0?0:-1}">👎 No</button></div>`:''}</div>`;}
+    h+=nightLine(d.arc||[]);
+    if((d.set||[]).length>1)h+=`<details class="set" ${setOpen?'open':''}><summary>Tonight's set so far (${d.played})</summary><ol reversed>${d.set.map(p=>`<li>${esc(p.t)} <small>${esc(p.a)}${p.time?' · '+esc(p.time):''}</small></li>`).join('')}</ol></details>`;
+    h+='</div>';$('decks').innerHTML=h;crateCard(nw);
+    $('reqs').innerHTML=(d.reqs||[]).map(r=>`<div class="rq ${r.done?'done':''}"><div><b>${esc(r.t)}</b> <small>${esc(r.a)}</small><div class="how">${r.done?'Played ✓':r.fits?'<span class="ok">Mixes in now</span>':r.via?`Play <b>${esc(r.via.t)}</b> <small>${esc(r.via.a)}</small> first, then it mixes in <button class="via" data-act2="prep" data-k="${esc(r.via.k)}">☆ Shortlist it</button>`:'<span class="far">Big jump from here. Wait for a break or a slower moment</span>'}</div></div><button data-rm="must" data-k="${esc(r.k)}" aria-label="Remove">×</button></div>`).join('')||'<small>None yet. A request moves up the list as soon as it fits.</small>';
     $('prepbox').hidden=!(d.preps||[]).length;$('preps').innerHTML=(d.preps||[]).map(r=>`<span>${esc(r.t)} <small>${esc(r.a)}</small><button data-rm="prep" data-k="${esc(r.k)}" aria-label="Remove">×</button></span>`).join('');
     $('cp').textContent=d.counts.proven;$('cd').textContent=d.counts.discover;
-    $('cnt').textContent=`${d.played} played tonight`;
-    $('list').innerHTML=d.next.map(x=>`<div class="s" data-k="${esc(x.k)}">${kb(x.cam,x.compat?true:x.compat===0?false:null)}
-      <div><div class="t">${x.ex?`<span class="exb ${x.ex==='clean file'?'ok':''}">${x.ex==='clean file'?'CLEAN FILE':'E'}</span>`:''}${x.req?'<span class="reqtag">REQUEST</span>':''}${x.fav?'<span class="star">★</span> ':''}${esc(x.t)}</div><div class="a">${esc(x.a)}</div>
-      <div class="m">${x.key?`<span class="${x.compat===0?'r':'g'}">${esc(x.key)}</span> · `:''}${esc(x.hist)}</div>${x.own||x.mash?`<div class="m own">${x.own?`↻ You've played this next ${x.own}×`:''}${x.own&&x.mash?' · ':''}${x.mash?`⇄ Mashed together in your library`:''}</div>`:''}</div>
-      <div class="bp"><div class="big">${x.bpm||'–'}</div>${x.dbpm!==null?`<small>${x.dbpm>0?'+':''}${x.dbpm}</small>`:''}</div>
-      <div class="wh ${x.where.kind}">${x.where.kind==='folder'?'📁 ':x.where.kind==='sc'?'☁️ ':'⚠️ '}${esc(x.where.label)}${x.where.file?`<span class="f">${esc(x.where.file)}</span>`:''}</div>
-      <div class="acts"><button data-act="playing" title="Tell Next Up you've started this">▶ Playing</button><button data-act="prep" class="${x.prep?'on':''}" title="Save for later">P${x.prep?' ✓':''}</button><button data-act="skip" title="Not tonight">👎 Not tonight</button><button data-act="ban" title="Never suggest again">⊘ Never</button></div></div>`).join('')||'<p class="wait">Nothing fits that tempo range. Widen it.</p>';
+    $('cnt').textContent='';
+    $('list').innerHTML=d.next.map((x,i)=>`<div class="tr${i===0&&x.compat?' best':''}" data-k="${esc(x.k)}"><div class="no">${i+1}</div>
+      <div>${i===0&&x.compat?'<div class="bestlab">Best next: in key, inside your BPM window</div>':''}<div class="ti">${x.ex?`<span class="badge ${x.ex==='clean file'?'cl':'ex'}">${x.ex==='clean file'?'CLEAN':'E'}</span>`:''}${x.req?'<span class="badge ask">ASKED FOR</span>':''}${x.fav?'<span class="star">★</span> ':''}${esc(x.t)}</div><div class="ar">${esc(x.a)}</div></div>
+      <div class="bpm">${x.bpm||'–'}<small>${x.dbpm!==null?(x.dbpm>0?'+':'')+x.dbpm+' BPM':'BPM'}</small></div>
+      <div class="tags">${keyTag(x)}<span>${esc(x.hist)}</span>${x.own?`<span class="mine">You've followed this song with it ${x.own}×</span>`:''}${x.mash?`<span class="mine">Mashup in your library</span>`:''}</div>
+      <div class="why">Why: ${esc(x.why.replace(/^REQUEST( · )?/,'')||'fits the mix')}</div>
+      <div class="loc ${x.where.kind==='none'?'none':''}">${x.where.kind==='folder'?'📁 ':x.where.kind==='sc'?'☁️ ':'⚠️ '}${esc(x.where.label)}${x.where.file?' · '+esc(x.where.file):''}</div>
+      <div class="do"><button data-act="playing" title="Tell Next Up you've started this">▶ On now</button><button data-act="prep" class="${x.prep?'on':''}" title="Add to your shortlist playlist">${x.prep?'★ Shortlisted':'☆ Shortlist'}</button><button data-act="skip" class="mute" title="Hide for tonight">Skip tonight</button><button data-act="ban" class="mute" title="Never suggest this again">Block</button></div></div>`).join('')||(q?'<p class="wait">Nothing in your library matches “'+esc(q)+'”.</p>':'<p class="wait">Nothing fits that BPM window. Widen it in Settings.</p>');
   }catch(e){$('live').innerHTML='<i></i>RECONNECTING…';}
 }
 tick();setInterval(tick,2000);

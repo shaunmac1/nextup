@@ -94,7 +94,7 @@ function keyText(a, b) { const k = camOk(a, b); if (k === null) return null; if 
 const SLOW = /ballad|slow|love song|soundtrack|classical/i, HIGH = /house|dance|edm|techno|trance|club|electro|disco|dnb|drum/i;
 function en(s) { if (SLOW.test(s.genre)) return 1; let e = s.bpm ? (s.bpm >= 122 ? 3.2 : s.bpm >= 110 ? 2.8 : s.bpm >= 95 ? 2.3 : s.bpm >= 80 ? 2 : 1.6) : 2.4; if (HIGH.test(s.genre)) e += .5; return Math.min(4, e); }
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function playedLine(k) { const h = HISTORY.get(k), s = byKey.get(k); if (!h) return s && s.plays ? (s.plays === 1 ? 'Played once' : `Played ${s.plays}×`) : 'Never played'; const d = h.last ? `${+h.last.slice(8)} ${MONTHS[+h.last.slice(5, 7) - 1]}` : '';
+function playedLine(k) { const h = HISTORY.get(k), s = byKey.get(k); if (!h) return s && s.plays ? (s.plays === 1 ? 'Played once' : `Played ${s.plays}×`) : 'Not played yet'; const d = h.last ? `${+h.last.slice(8)} ${MONTHS[+h.last.slice(5, 7) - 1]}` : '';
   return (h.n === 1 ? 'Played once' : `Played ${h.n}×`) + (d ? ` · last ${d}` : ''); }
 const daysAgo = k => { const h = HISTORY.get(k); return h && h.last ? (Date.now() - Date.parse(h.last)) / 864e5 : 999; };
 function where(s) {
@@ -109,8 +109,8 @@ const F = n => path.join(DATA, n); const rd = (n, d) => { try { return JSON.pars
 let BANS = new Set(rd('never.json', [])), PREP = rd('prepare.json', []), MUST = rd('requests.json', []), RATED = rd('rated.json', {}); const SKIP = new Set();
 const save = () => { fs.writeFileSync(F('rated.json'), JSON.stringify(RATED)); fs.writeFileSync(F('never.json'), JSON.stringify([...BANS])); fs.writeFileSync(F('prepare.json'), JSON.stringify(PREP)); fs.writeFileSync(F('requests.json'), JSON.stringify(MUST));
   const lines = ['#EXTM3U']; for (const k of PREP) { const s = byKey.get(k); if (s) lines.push(`#EXTVDJ:<artist>${s.a}</artist><title>${s.t}</title>`, s.p); }
-  const m3u = lines.join('\n') + '\n'; try { fs.writeFileSync(path.join(DATA, 'Next Up - Prepare.m3u'), m3u); } catch {}
-  if (VDJ) try { fs.mkdirSync(path.join(VDJ, 'Playlists'), { recursive: true }); fs.writeFileSync(path.join(VDJ, 'Playlists/Next Up - Prepare.m3u'), m3u); } catch {} };
+  const m3u = lines.join('\n') + '\n'; try { fs.writeFileSync(path.join(DATA, 'Next Up - Shortlist.m3u'), m3u); } catch {}
+  if (VDJ) try { fs.mkdirSync(path.join(VDJ, 'Playlists'), { recursive: true }); fs.writeFileSync(path.join(VDJ, 'Playlists/Next Up - Shortlist.m3u'), m3u); } catch {} };
 const flat = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '');
 const findSong = q => { const w = flat(q).split(/\s+/).filter(Boolean); return w.length ? LIB.filter(s => w.every(x => flat(s.a + ' ' + s.t).includes(x))).sort((a, b) => b.plays - a.plays)[0] : null; };
 
@@ -149,7 +149,7 @@ function state(o = {}) {
     const oc = ownRow.get(s.k) || 0, mc = mashRow.get(s.k) || 0;
     if (oc) { sc += Math.min(35, 15 + 5 * oc) * (wrongWay ? .4 : 1); why.unshift(`you've played this next ${oc}×`); }
     if (mc) { sc += 12; why.unshift('mashed together in your library'); }
-    const req = MUST.includes(s.k) && sc > 0; if (req) { sc += 60; why.unshift('REQUEST'); }
+    const req = MUST.includes(s.k) && sc > 0 && k !== 0; if (req) { sc += 60; why.unshift('REQUEST'); }
     const pop = s.plays + (HISTORY.get(s.k)?.n || 0); const da = daysAgo(s.k);
     const proven = 30 * Math.log1p(pop) / Math.log1p(topPlays) + (da < 21 ? -12 : da < 999 ? 4 : 0);
     return { s, why, oc, mc, req, pop, sc: tab === 'discover' ? sc + (pop <= 1 ? 10 : -30) : sc + proven };
@@ -160,6 +160,12 @@ function state(o = {}) {
   if (list.length < n) list = list.concat(scored.filter(x => !list.includes(x)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n - list.length));   // new library: top up with the best of the rest
   const out = list.map(x => ({ k: x.s.k, a: x.s.a, t: x.s.t, bpm: x.s.bpm, cam: x.s.cam, dbpm: signedBpm(now.bpm, x.s.bpm), key: keyText(now.cam, x.s.cam), compat: camOk(now.cam, x.s.cam),
     hist: playedLine(x.s.k), own: x.oc, mash: x.mc, req: MUST.includes(x.s.k), prep: PREP.includes(x.s.k), ex: '', why: x.why.join(' · ') || 'fits the mix', where: where(x.s) }));
+  // Requests: does it mix in now, or which one track gets you there?
+  const fitsPair = (a, b) => camOk(a.cam, b.cam) !== 0 && (!a.bpm || !b.bpm || bpmD(a.bpm, b.bpm) * 100 <= Math.max(range, 6));
+  const route = r => { if (fitsPair(now, r)) return { fits: true };
+    const via = LIB.filter(s => s.k !== r.k && s.k !== now.k && !played.has(s.k) && !BANS.has(s.k) && !SKIP.has(s.k) && fitsPair(now, s) && fitsPair(s, r))
+      .sort((x, y) => (camOk(now.cam, y.cam) + camOk(y.cam, r.cam) - camOk(now.cam, x.cam) - camOk(x.cam, r.cam)) || (y.plays - x.plays))[0];
+    return via ? { fits: false, via: { k: via.k, a: via.a, t: via.t, bpm: via.bpm, cam: via.cam } } : { fits: false }; };
   const deck = p => { const s = asSong(p.a, p.t, p); return { a: p.a, t: p.t, bpm: s.bpm, cam: s.cam, time: p.time }; };
   const prev = prevP ? deck(prevP) : null, nowD = { ...deck(last), banned: BANS.has(now.k) };
   const fit = prev ? { bpm: prev.bpm && nowD.bpm ? Math.abs(signedBpm(prev.bpm, nowD.bpm)) : null, ok: camOk(prev.cam, nowD.cam) !== 0 && (!prev.bpm || !nowD.bpm || bpmD(prev.bpm, nowD.bpm) <= .06) } : null;
@@ -167,7 +173,8 @@ function state(o = {}) {
   const rate = prevP ? RATED[keyOf(prevP.a, prevP.t) + '>' + now.k] || 0 : 0;
   return { live, dir, sources: SOURCES.map(s => s.name), clean, now: nowD, prev, fit, rate, arc, played: plays.length, next: out,
     counts: { proven: scored.filter(x => x.pop >= 2 || x.oc).length, discover: scored.filter(x => x.pop <= 1).length },
-    reqs: MUST.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t, done: played.has(s.k) })),
+    reqs: MUST.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t, done: played.has(s.k), ...(played.has(s.k) ? {} : route(s)) })),
+    set: plays.slice(-40).map(p => ({ a: p.a, t: p.t, time: p.time || '' })).reverse(),
     preps: PREP.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t })) };
 }
 
