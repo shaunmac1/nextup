@@ -2,7 +2,7 @@
 
 **A free pop-up that tells you what to play next, while you're playing.** It sits on top of your DJ software, watches what you're playing, and shows the best tracks to follow it from **your own library**, with the key, the BPM, why it fits and which folder it's in.
 
-Free and open source. No account, no subscription, and nothing leaves your computer.
+Free and open source. No account and no subscription. Your library, history and lists stay on your computer.
 
 <p align="center"><a href="https://stocktap.net/nextup">stocktap.net/nextup</a></p>
 
@@ -67,7 +67,7 @@ The only things it writes are your requests, shortlist, blocked tracks and ratin
 
 **Does it work with Serato / rekordbox / Traktor?** Yes. Virtual DJ, Serato and Traktor are fully live. rekordbox is in beta: the library works from its XML export, and you tap ▶ On now (or use the optional helper). If you use one of them, we'd love a bug report telling us how it went.
 
-**Does it send my data anywhere?** No. It runs on your own computer, with no accounts and no tracking.
+**Does it send my data anywhere?** Your library, play history, requests and ratings stay on your computer. One thing goes out: the artist, title, BPM and key of the song that's on now go to stocktap.net, so the StockTap Crates card at the bottom can show a crate that matches. No account, and no internet needed for the picks themselves.
 
 **Why is a track missing BPM or key?** Your software hasn't analysed it. Run Analyze on that folder.
 

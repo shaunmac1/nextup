@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Next Up: a free "what to play next" pop-up for Virtual DJ, Serato, Traktor and rekordbox.
-// Reads only your own library and play history. Nothing leaves your computer.
+// Your library, play history and lists stay on your computer. The song on now is sent to stocktap.net to pick the matching crate card.
 // MIT licence. https://github.com/shaunmac1/nextup
 import fs from 'node:fs';
 import http from 'node:http';
