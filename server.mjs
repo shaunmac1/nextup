@@ -6,10 +6,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { detect, toCam, traktorBroadcast } from './sources.mjs';
 
 const HOME = os.homedir();
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ANY = process.argv.includes('--any'); // test: use the last night in your history
 const PORT = +(process.env.NEXTUP_PORT || 8787);
 const BOOT = Date.now();
@@ -121,7 +122,7 @@ function state(o = {}) {
   if (Date.now() - histAt > 60000) loadHistory();
   const { date, plays } = tonight();
   const today = ymdL();
-  const live = DEMO || ANY || date === today;
+  const live = DEMO || ANY || date === today || date === ymdL(new Date(Date.now() - 6 * 36e5));   // a night runs past midnight
   if (!plays.length || !live) return { live, dir, sources: SOURCES.map(s => s.name), now: null, played: 0, next: [], counts: {}, reqs: [], preps: [],
     found: q ? LIB.filter(s => (s.a + ' ' + s.t).toLowerCase().includes(q)).sort((a, b) => b.plays - a.plays).slice(0, 8).map(s => ({ k: s.k, a: s.a, t: s.t, bpm: s.bpm, cam: s.cam })) : [] };
   const last = plays[plays.length - 1], prevP = plays[plays.length - 2];

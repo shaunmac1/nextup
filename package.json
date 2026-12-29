@@ -1,6 +1,6 @@
 {
   "name": "nextup-dj",
-  "version": "1.3.0",
+  "version": "1.4.1",
   "description": "Free 'what to play next' pop-up for Virtual DJ, Serato, Traktor and rekordbox. Works from your own library and history, on your own computer.",
   "keywords": ["dj", "virtual dj", "serato", "traktor", "rekordbox", "harmonic mixing", "camelot", "next track"],
   "type": "module",

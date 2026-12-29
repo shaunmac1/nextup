@@ -4,13 +4,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 
 const HOME = os.homedir();
 const exists = p => { try { return fs.existsSync(p); } catch { return false; } };
 const ls = d => { try { return fs.readdirSync(d); } catch { return []; } };
 const mtime = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } };
-const volumes = () => process.platform === 'darwin' ? ls('/Volumes').map(v => path.join('/Volumes', v)) : [];
+const WIN = process.platform === 'win32';
+const volumes = () => process.platform === 'darwin' ? ls('/Volumes').map(v => path.join('/Volumes', v)) : WIN ? [...'DEFGHIJKLMNOPQRSTUVWXYZ'].map(l => l + ':\\').filter(exists) : [];
+// Windows: read one text value from the registry (read-only)
+const reg = (key, name) => { if (!WIN) return ''; try { const o = execFileSync('reg', ['query', key, '/v', name], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 });
+  const m = o.match(/REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/m); return m ? m[1].replace(/%([^%]+)%/g, (x, v) => process.env[v] || x) : ''; } catch { return ''; } };
+const SHELL = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders';
+const uniqP = a => [...new Set(a.filter(Boolean))];
+// Documents and Music can be moved, or live inside OneDrive
+const DOCS = uniqP([reg(SHELL, 'Personal'), path.join(HOME, 'Documents'), process.env.OneDrive && path.join(process.env.OneDrive, 'Documents'), path.join(HOME, 'OneDrive/Documents')]);
+const MUSIC = uniqP([reg(SHELL, 'My Music'), path.join(HOME, 'Music'), process.env.OneDrive && path.join(process.env.OneDrive, 'Music'), path.join(HOME, 'OneDrive/Music')]);
 
 // ---------- keys: Camelot, musical (Am, F#m, Bbmaj, A minor) or Open Key (1m, 8d) ----------
 const MUS = { 'Abm':'1A','G#m':'1A','B':'1B','Ebm':'2A','D#m':'2A','F#':'2B','Gb':'2B','Bbm':'3A','A#m':'3A','Db':'3B','C#':'3B','Fm':'4A','Ab':'4B','G#':'4B','Cm':'5A','Eb':'5B','D#':'5B','Gm':'6A','Bb':'6B','A#':'6B','Dm':'7A','F':'7B','Am':'8A','C':'8B','Em':'9A','G':'9B','Bm':'10A','D':'10B','F#m':'11A','Gbm':'11A','A':'11B','C#m':'12A','Dbm':'12A','E':'12B','Cb':'1B','Fb':'12B','E#':'7B','B#':'8B' };
@@ -42,8 +51,12 @@ export function fromFilename(p) {
 // Virtual DJ: database.xml + History/tracklist.txt
 // =====================================================================
 export function vdj(opts = {}) {
-  const roots = opts.demo ? [opts.demo] : [process.env.VDJ_HOME, path.join(HOME, 'Library/Application Support/VirtualDJ'), path.join(HOME, 'Documents/VirtualDJ'), path.join(HOME, 'OneDrive/Documents/VirtualDJ')].filter(Boolean);
-  const root = roots.find(p => exists(path.join(p, 'database.xml'))); if (!root) return null;
+  // Newer Windows installs keep everything in AppData\\Local\\VirtualDJ, older ones in Documents\\VirtualDJ. If both exist, use the one touched last.
+  const has = p => p && exists(path.join(p, 'database.xml'));
+  const fresh = p => Math.max(mtime(path.join(p, 'database.xml')), mtime(path.join(p, 'History/tracklist.txt')));
+  const set = opts.demo || process.env.VDJ_HOME || reg('HKCU\\Software\\VirtualDJ', 'HomeFolder');
+  const usual = [path.join(HOME, 'Library/Application Support/VirtualDJ'), process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'VirtualDJ'), ...DOCS.map(d => path.join(d, 'VirtualDJ'))].filter(has);
+  const root = has(set) ? set : usual.sort((x, y) => fresh(y) - fresh(x))[0]; if (!root) return null;
   const HIST = path.join(root, 'History/tracklist.txt');
   return {
     name: 'Virtual DJ', root, playlistDir: path.join(root, 'Playlists'),
@@ -107,7 +120,7 @@ export function seratoLibrary(buf) {
   return out;
 }
 export function serato(opts = {}) {
-  const root = opts.root || [process.env.SERATO_HOME, path.join(HOME, 'Music/_Serato_'), path.join(HOME, 'OneDrive/Music/_Serato_')].filter(Boolean).find(p => exists(path.join(p, 'database V2')) || exists(path.join(p, 'History')));
+  const root = opts.root || [process.env.SERATO_HOME, ...MUSIC.map(d => path.join(d, '_Serato_'))].filter(Boolean).find(p => exists(path.join(p, 'database V2')) || exists(path.join(p, 'History')));
   if (!root) return null;
   const SES = path.join(root, 'History/Sessions');
   return {
@@ -118,7 +131,7 @@ export function serato(opts = {}) {
       for (const [base, f] of dbs) { let buf; try { buf = fs.readFileSync(f); } catch { continue; }
         for (const r of seratoLibrary(buf)) { let a = r.a, t = r.t; if (!a || !t) [a, t] = fromFilename(r.p || '');
           // Serato stores paths without the leading slash, relative to the drive the database is on
-          const p = r.p ? (path.isAbsolute(r.p) ? r.p : (base === root ? '/' : base + '/') + r.p.replace(/^\/+/, '')) : '';
+          const p = !r.p ? '' : WIN ? (/^[A-Za-z]:/.test(r.p) ? r.p : path.join(base === root ? path.parse(root).root : base, r.p.replace(/^[\\/]+/, ''))) : path.isAbsolute(r.p) ? r.p : (base === root ? '/' : base + '/') + r.p.replace(/^\/+/, '');
           out.push({ a, t, p, bpm: bpmOk(r.bpm), cam: toCam(r.key), genre: r.genre || '', plays: 0, local: true }); } }
       return out;
     },
@@ -152,7 +165,7 @@ function traktorEntries(txt) {
   return out;
 }
 export function traktor(opts = {}) {
-  const docs = [path.join(HOME, 'Documents/Native Instruments'), path.join(HOME, 'OneDrive/Documents/Native Instruments')];
+  const docs = DOCS.map(d => path.join(d, 'Native Instruments'));
   const dirs = opts.root ? [opts.root] : [process.env.TRAKTOR_HOME, ...docs.flatMap(d => ls(d).filter(x => /^Traktor/i.test(x)).map(x => path.join(d, x)))].filter(Boolean);
   const root = dirs.filter(d => exists(path.join(d, 'collection.nml'))).sort((x, y) => mtime(path.join(y, 'collection.nml')) - mtime(path.join(x, 'collection.nml')))[0];
   if (!root) return null;
@@ -162,7 +175,7 @@ export function traktor(opts = {}) {
     library() {
       let txt = ''; try { txt = fs.readFileSync(path.join(root, 'collection.nml'), 'utf8'); } catch { return []; }
       return traktorEntries(txt.split(/<PLAYLISTS>/)[0]).map(e => { let a = e.a, t = e.t; if (!a || !t) [a, t] = fromFilename(e.p);
-        const p = process.platform === 'darwin' && e.vol && !e.p.startsWith('/Users') ? '/Volumes/' + e.vol + e.p : e.p;
+        const p = WIN && /^[A-Za-z]:$/.test(e.vol) ? path.normalize(e.vol + e.p) : process.platform === 'darwin' && e.vol && !e.p.startsWith('/Users') ? '/Volumes/' + e.vol + e.p : e.p;
         return { a, t, p, bpm: e.bpm, cam: e.cam, genre: e.genre, plays: e.plays, local: true }; });
     },
     sessions() {
@@ -217,7 +230,7 @@ export function traktorBroadcast(src, port = +(process.env.NEXTUP_ICECAST_PORT |
 // =====================================================================
 const fileUrl = u => { try { return decodeURIComponent(String(u).replace(/^file:\/\/localhost/, '').replace(/^file:\/\//, '')).replace(/^\/([A-Za-z]:)/, '$1'); } catch { return String(u); } };
 export function rekordbox(opts = {}) {
-  const xml = opts.xml || [process.env.REKORDBOX_XML, path.join(HOME, 'Documents/rekordbox/rekordbox.xml'), path.join(HOME, 'Music/rekordbox/rekordbox.xml'), path.join(HOME, 'Documents/rekordbox.xml'), path.join(HOME, 'Music/rekordbox.xml'), path.join(HOME, 'Desktop/rekordbox.xml')].filter(Boolean).find(exists);
+  const xml = opts.xml || [process.env.REKORDBOX_XML, ...[...DOCS, ...MUSIC].flatMap(d => [path.join(d, 'rekordbox/rekordbox.xml'), path.join(d, 'rekordbox.xml')]), path.join(HOME, 'Desktop/rekordbox.xml')].filter(Boolean).find(exists);
   const helper = opts.helper;   // path to rekordbox-helper.py, used if Python + pyrekordbox are installed
   const hasRB = exists(path.join(HOME, 'Library/Pioneer/rekordbox')) || exists(path.join(HOME, 'AppData/Roaming/Pioneer/rekordbox'));
   if (!xml && !hasRB) return null;

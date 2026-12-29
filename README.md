@@ -31,18 +31,24 @@ Free and open source. No account and no subscription. Your library, history and 
 
 ## Install (2 minutes)
 
-**Mac: nothing else to install.**
+Nothing else to install on either one.
+
+**Windows**
+
+1. Download **[Next Up for Windows](https://github.com/shaunmac1/nextup/releases/latest/download/Next-Up-for-Windows.zip)**.
+2. Right-click the zip, choose **Extract All**, then open **Next Up** from the new folder.
+3. If a blue "Windows protected your PC" box shows, click **More info › Run anyway** (it's free, so it has no paid certificate).
+4. It puts a Next Up icon on your desktop. Use that from now on.
+
+**Mac** (Apple Silicon and Intel)
 
 1. Download **[Next Up for Mac](https://github.com/shaunmac1/nextup/releases/latest/download/Next-Up-for-Mac.zip)** and double-click the zip.
-2. Drag **Next Up** into your **Applications** folder and open it.
-3. The first time, your Mac will say it can't check the app (it's free, so it isn't signed with a paid Apple account). Click **Done**, then go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
-4. Play a track. Next Up finds Virtual DJ, Serato, Traktor and rekordbox on its own and floats on top of your DJ software.
+2. Drag **Next Up** into **Applications** and open it.
+3. The first time, go to **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
 
-Works on Apple Silicon and Intel Macs. Your lists (requests, blocked tracks, ratings) are kept in `Documents/Next Up`.
+**Then:** play a track and your next songs show up. **Drag one onto a deck**, dropping it on the part with the song title. Star saves a song to a *Next Up - Shortlist* list, X hides it for tonight, and *On top* keeps the window in front of your DJ software.
 
-**Windows: one-click app coming soon.** Until then you can run it the old way: install **Node.js** (free) from <https://nodejs.org>, download this project (green **Code** button › **Download ZIP**), unzip it and double-click **Start Next Up (Windows).bat**.
-
-Want to look first? Run `node server.mjs --demo` and open <http://localhost:8787>.
+The code for both apps is in `app/`. You can still run the browser version with Node.js: `node server.mjs`, or `node server.mjs --demo` to look round.
 
 **Tip:** Next Up is only as good as your library's BPM and key data. In Virtual DJ, select your folders and run **Analyze** (BPM + key) once.
 
