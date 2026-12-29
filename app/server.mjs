@@ -21,7 +21,7 @@ const DEMO = process.argv.includes('--demo');
 const DATA = process.env.NEXTUP_DATA || path.join(HOME, 'Documents', 'Next Up'); fs.mkdirSync(DATA, { recursive: true });
 // first run of the Mac app: bring over lists saved by older versions in Documents
 if (process.env.NEXTUP_MOVE_FROM) for (const n of ['never.json', 'prepare.json', 'requests.json', 'rated.json']) try { if (!fs.existsSync(path.join(DATA, n))) fs.copyFileSync(path.join(process.env.NEXTUP_MOVE_FROM, n), path.join(DATA, n)); } catch {}
-const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.4.1 ${process.platform} ${new Date().toString()}\n`); } catch {}
+const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.4.2 ${process.platform} ${new Date().toString()}\n`); } catch {}
 { const o = console.log; console.log = (...x) => { try { o(...x); } catch {} try { fs.appendFileSync(LOG, x.join(' ') + '\n'); } catch {} }; }
 process.on('uncaughtException', e => { console.log('Problem: ' + (e && e.stack || e)); });
 const find = () => detect({ demo: DEMO ? path.join(HERE, 'demo') : null, helper: path.join(HERE, 'rekordbox-helper.py') });
@@ -151,9 +151,12 @@ function state(o = {}) {
   const ownRow = OWN.get(now.k) || new Map(), mashRow = MASH.get(now.k) || new Map();
   const topPlays = LIB.reduce((m, s) => Math.max(m, s.plays + (HISTORY.get(s.k)?.n || 0)), 1);
   let pool = LIB.filter(s => s.k !== now.k && !played.has(s.k) && !SKIP.has(s.k) && !BANS.has(s.k) && !(now.a && norm(s.a) === norm(now.a)));
-  if (q) pool = pool.filter(s => (s.a + ' ' + s.t).toLowerCase().includes(q));
+  // the same song under another name ("Spice Girls - Wannabe (Official Video)") isn't a next track
+  const heard = plays.slice(-40).map(p => [norm(String(p.t).split(' - ').pop()).replace(/ /g, ''), norm(p.a).split(' ')[0]]).filter(([t]) => t.length >= 4);
+  if (q) { const w = flat(q).split(/\s+/).filter(Boolean); pool = LIB.filter(s => s.k !== now.k && w.every(x => flat(s.a + ' ' + s.t).includes(x))); }   // searching looks through everything you own, any speed
+  else pool = pool.filter(s => { const f = s.f ||= norm(s.a + ' ' + s.t).replace(/ /g, ''); return !heard.some(([t, a]) => f.includes(t) && f.includes(a)); });
   if (clean) pool = pool.filter(s => !/explicit|dirty/i.test(s.t + ' ' + s.p));
-  if (now.bpm) pool = pool.filter(s => s.bpm ? bpmD(now.bpm, s.bpm) * 100 <= range : range >= 12);
+  if (now.bpm && !q) pool = pool.filter(s => s.bpm ? bpmD(now.bpm, s.bpm) * 100 <= range : range >= 12);
   const scored = pool.map(s => {
     let sc = 0; const why = []; const d = bpmD(now.bpm, s.bpm), k = camOk(now.cam, s.cam);
     if (d !== null) { if (d <= .03) { sc += 30; why.push(`${now.bpm}→${s.bpm} BPM, easy blend`); } else if (d <= .06) { sc += 20; why.push(`${now.bpm}→${s.bpm} BPM`); } else sc += 5; }
@@ -171,13 +174,14 @@ function state(o = {}) {
     const oc = ownRow.get(s.k) || 0, mc = mashRow.get(s.k) || 0;
     if (oc) { sc += Math.min(35, 15 + 5 * oc) * (wrongWay ? .4 : 1); why.unshift(`you've played this next ${oc}×`); }
     if (mc) { sc += 12; why.unshift('mashed together in your library'); }
+    if (q) { if (played.has(s.k)) why.unshift('already played tonight'); if (flat(s.t).startsWith(flat(q))) sc += 40; }
     const req = MUST.includes(s.k) && sc > 0 && k !== 0; if (req) { sc += 60; why.unshift('REQUEST'); }
     const pop = s.plays + (HISTORY.get(s.k)?.n || 0); const da = daysAgo(s.k);
     const proven = 30 * Math.log1p(pop) / Math.log1p(topPlays) + (da < 21 ? -12 : da < 999 ? 4 : 0);
     return { s, why, oc, mc, req, pop, sc: tab === 'discover' ? sc + (pop <= 1 ? 10 : -30) : sc + proven };
   });
   const seenT = new Set(), baseT = t => flat(String(t).replace(/\(.*?\)|\[.*?\]/g, '').split(' - ').pop()).replace(/ +/g, ' ').trim();
-  const uniq = x => { const b = baseT(x.s.t); if (seenT.has(b)) return false; seenT.add(b); return true; };
+  const uniq = x => { const b = (q ? norm(x.s.a) : '') + baseT(x.s.t); if (seenT.has(b)) return false; seenT.add(b); return true; };
   let list = scored.filter(x => tab === 'discover' ? x.pop <= 1 : (x.pop >= 2 || x.oc || x.req)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n);
   if (list.length < n) list = list.concat(scored.filter(x => !list.includes(x)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n - list.length));   // new library: top up with the best of the rest
   const out = list.map(x => ({ k: x.s.k, a: x.s.a, t: x.s.t, bpm: x.s.bpm, cam: x.s.cam, dbpm: signedBpm(now.bpm, x.s.bpm), key: keyText(now.cam, x.s.cam), compat: camOk(now.cam, x.s.cam),
@@ -202,9 +206,10 @@ function state(o = {}) {
 
 // ---------- web server ----------
 const PAGE = () => PAGE_HTML;
+const VIDEO = /\.(mp4|mov|avi|mkv|m4v|wmv|webm)$/i;
 const seen = new Map();   // does the file still exist? remembered for a minute so slow drives aren't hammered
 const there = p => { const c = seen.get(p); if (c && Date.now() - c.at < 6e4) return c.ok; let ok = false; try { ok = fs.existsSync(p); } catch {} seen.set(p, { ok, at: Date.now() }); return ok; };
-const FILE = k => { const s = byKey.get(k); if (!s || !s.local) return ''; const all = [s.p, ...(ALT.get(k) || [])]; return all.find(there) || s.p; };
+const FILE = k => { const s = byKey.get(k); if (!s || !s.local) return ''; const all = [s.p, ...(ALT.get(k) || [])]; return all.find(p => !VIDEO.test(p) && there(p)) || all.find(there) || s.p; };   // an audio file loads quicker than a video
 // Leave out songs whose file has gone. If nothing can be found (music drive unplugged), show them all so the DJ knows why.
 const playable = (list, n) => { for (const x of list) x.file = FILE(x.k); const ok = list.filter(x => !x.file || there(x.file)); return (ok.some(x => x.file) || !list.some(x => x.file) ? ok : list).slice(0, n); };
 var LASTHIT = Date.now();
@@ -219,7 +224,7 @@ http.createServer((req, res) => {
   const mine = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
   if (U.pathname === '/win' && mine) { try { const N = Math.min(30, +P.get('n') || 12), d = state({ n: N * 3, tab: P.get('tab'), range: 9, q: P.get('q'), clean: P.get('clean') === '1', dir: P.get('dir') || 'keep' });
       d.next = playable(d.next || [], N); d.found = playable(d.found || [], 12);
-      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.4.1", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
+      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.4.2", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1', dir: ['up','down','keep'].includes(P.get('dir')) ? P.get('dir') : 'keep' }) }); } catch (e) { return json({ error: String(e) }); } }
   if (U.pathname === '/rate') { const { plays } = tonight(); if (plays.length > 1) { const a = plays[plays.length - 2], b = plays[plays.length - 1]; const key = keyOf(a.a, a.t) + '>' + keyOf(b.a, b.t); const v = +P.get('v'); if (v) RATED[key] = v; else delete RATED[key]; save(); } return json({ ok: true }); }

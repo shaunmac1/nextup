@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.2.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -18,7 +18,7 @@ static class Program {
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.1";
+  public const string Ver = "1.4.2";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
