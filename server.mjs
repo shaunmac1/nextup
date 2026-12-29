@@ -24,6 +24,10 @@ const VDJ = (SOURCES.find(s => s.name === 'Virtual DJ') || {}).root || null;
 const DATA = path.join(HERE, 'data'); fs.mkdirSync(DATA, { recursive: true });
 const ymdL = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+// A night runs past midnight: until 6am it still counts as yesterday's set.
+const nightOf = () => ymdL(new Date(Date.now() - 6 * 36e5));
+const mins = t => { const m = /^(\d\d):(\d\d)/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+
 // ---------- helpers ----------
 const norm = x => String(x || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/\(.*?\)|\[.*?\]/g, '').replace(/\b(feat|ft|featuring)\b.*$/, '').replace(/&/g, 'and')
@@ -70,8 +74,9 @@ function tonight() {
   const S = allSessions().filter(s => s.plays.length);
   if (!S.length) return { date: null, plays: [] };
   const date = S.map(s => s.date).sort().pop();
-  const plays = S.filter(s => s.date === date).flatMap(s => s.plays.map((p, i) => ({ ...p, _o: i, _m: s.manual ? 1 : 0 })));
-  plays.sort((x, y) => (x.time || '').localeCompare(y.time || '') || x._m - y._m || x._o - y._o);
+  const plays = S.filter(s => s.date === date).flatMap(s => { let day = 0, prev = null;
+    return s.plays.map((p, i) => { const m = mins(p.time); if (m !== null) { if (s.manual) day = m < 360 ? 1 : 0; else if (prev !== null && prev - m > 720) day++; prev = m; } return { ...p, _t: m === null ? -1 : day * 1440 + m, _o: i, _m: s.manual ? 1 : 0 }; }); });
+  plays.sort((x, y) => x._t - y._t || x._m - y._m || x._o - y._o);
   const out = []; for (const p of plays) { const l = out[out.length - 1]; if (!l || keyOf(l.a, l.t) !== keyOf(p.a, p.t)) out.push(p); }
   return { date, plays: out };
 }
@@ -122,7 +127,7 @@ function state(o = {}) {
   if (Date.now() - histAt > 60000) loadHistory();
   const { date, plays } = tonight();
   const today = ymdL();
-  const live = DEMO || ANY || date === today || date === ymdL(new Date(Date.now() - 6 * 36e5));   // a night runs past midnight
+  const live = DEMO || ANY || date === today || date === nightOf();
   if (!plays.length || !live) return { live, dir, sources: SOURCES.map(s => s.name), now: null, played: 0, next: [], counts: {}, reqs: [], preps: [],
     found: q ? LIB.filter(s => (s.a + ' ' + s.t).toLowerCase().includes(q)).sort((a, b) => b.plays - a.plays).slice(0, 8).map(s => ({ k: s.k, a: s.a, t: s.t, bpm: s.bpm, cam: s.cam })) : [] };
   const last = plays[plays.length - 1], prevP = plays[plays.length - 2];
@@ -190,7 +195,7 @@ http.createServer((req, res) => {
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1', dir: ['up','down','keep'].includes(P.get('dir')) ? P.get('dir') : 'keep' }) }); } catch (e) { return json({ error: String(e) }); } }
   if (U.pathname === '/rate') { const { plays } = tonight(); if (plays.length > 1) { const a = plays[plays.length - 2], b = plays[plays.length - 1]; const key = keyOf(a.a, a.t) + '>' + keyOf(b.a, b.t); const v = +P.get('v'); if (v) RATED[key] = v; else delete RATED[key]; save(); } return json({ ok: true }); }
-  if (U.pathname === '/playing') { const s = byKey.get(k); if (s) { const d = ymdL(); if (MANUAL.date !== d) MANUAL = { date: d, plays: [] }; const t = new Date();
+  if (U.pathname === '/playing') { const s = byKey.get(k); if (s) { const d = nightOf(); if (MANUAL.date !== d) MANUAL = { date: d, plays: [] }; const t = new Date();
       MANUAL.plays.push({ time: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, a: s.a, t: s.t }); fs.writeFileSync(MANUAL_F, JSON.stringify(MANUAL)); histAt = 0; } return json({ ok: !!s }); }
   if (U.pathname === '/skip') { SKIP.add(k); return json({ ok: true }); }
   if (U.pathname === '/ban') { BANS.add(k); save(); return json({ ok: true }); }
