@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.3.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.4.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -18,7 +18,7 @@ static class Program {
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.3";
+  public const string Ver = "1.4.4";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
@@ -182,7 +182,7 @@ class Win : Form {
     if (s.File == "") { Flash("Streaming song: right-click, Copy name, then search it", Gold); return; } if (!File.Exists(s.File)) { Flash("Can't find that file. Is your music drive plugged in?", Bad); return; }
     var data = new DataObject(); data.SetData(DataFormats.FileDrop, new[] { s.File }); var r = list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link | DragDropEffects.Move & 0); if (r != DragDropEffects.None) Flash("Sent: " + s.T, Go); }
   void Up_(object o, MouseEventArgs e) { if (pressRow >= 0 && pressRow < L.Count) Flash("Drag it onto a deck to load it", Soft); pressRow = -1; }
-  void LoadCfg() { try { string[] v = File.ReadAllText(Cfg).Split(','); var r = new Rectangle(int.Parse(v[0]), int.Parse(v[1]), int.Parse(v[2]), int.Parse(v[3])); foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(new Rectangle(r.X + 20, r.Y, 60, 20))) { Bounds = r; break; } wantTop = v[4] == "1"; } catch { } }
+  void LoadCfg() { try { string[] v = File.ReadAllText(Cfg).Split(new[] { ',' }); var r = new Rectangle(int.Parse(v[0]), int.Parse(v[1]), int.Parse(v[2]), int.Parse(v[3])); foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(new Rectangle(r.X + 20, r.Y, 60, 20))) { Bounds = r; break; } wantTop = v[4] == "1"; } catch { } }
   void SaveCfg() { try { Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; File.WriteAllText(Cfg, r.X + "," + r.Y + "," + r.Width + "," + r.Height + "," + (pin == null || pin.On ? 1 : 0)); } catch { } }
   protected override void WndProc(ref Message m) { if (Program.SHOW != 0 && m.Msg == Program.SHOW) { if ((DateTime.Now - lastFront).TotalSeconds > 1.5) { lastFront = DateTime.Now; BeginInvoke((MethodInvoker)delegate { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Front(); }); } } base.WndProc(ref m); }
 }

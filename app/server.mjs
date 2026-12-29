@@ -21,7 +21,7 @@ const DEMO = process.argv.includes('--demo');
 const DATA = process.env.NEXTUP_DATA || path.join(HOME, 'Documents', 'Next Up'); fs.mkdirSync(DATA, { recursive: true });
 // first run of the Mac app: bring over lists saved by older versions in Documents
 if (process.env.NEXTUP_MOVE_FROM) for (const n of ['never.json', 'prepare.json', 'requests.json', 'rated.json']) try { if (!fs.existsSync(path.join(DATA, n))) fs.copyFileSync(path.join(process.env.NEXTUP_MOVE_FROM, n), path.join(DATA, n)); } catch {}
-const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.4.3 ${process.platform} ${new Date().toString()}\n`); } catch {}
+const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.4.4 ${process.platform} ${new Date().toString()}\n`); } catch {}
 { const o = console.log; console.log = (...x) => { try { o(...x); } catch {} try { fs.appendFileSync(LOG, x.join(' ') + '\n'); } catch {} }; }
 process.on('uncaughtException', e => { console.log('Problem: ' + (e && e.stack || e)); });
 const find = () => detect({ demo: DEMO ? path.join(HERE, 'demo') : null, helper: path.join(HERE, 'rekordbox-helper.py') });
@@ -224,7 +224,7 @@ http.createServer((req, res) => {
   const mine = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
   if (U.pathname === '/win' && mine) { try { const N = Math.min(30, +P.get('n') || 12), d = state({ n: N * 3, tab: P.get('tab'), range: 9, q: P.get('q'), clean: P.get('clean') === '1', dir: P.get('dir') || 'keep' });
       d.next = playable(d.next || [], N); d.found = playable(d.found || [], 12);
-      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.4.3", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
+      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.4.4", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1', dir: ['up','down','keep'].includes(P.get('dir')) ? P.get('dir') : 'keep' }) }); } catch (e) { return json({ error: String(e) }); } }
   if (U.pathname === '/rate') { const { plays } = tonight(); if (plays.length > 1) { const a = plays[plays.length - 2], b = plays[plays.length - 1]; const key = keyOf(a.a, a.t) + '>' + keyOf(b.a, b.t); const v = +P.get('v'); if (v) RATED[key] = v; else delete RATED[key]; save(); } return json({ ok: true }); }
