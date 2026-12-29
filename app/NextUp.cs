@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.2.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.3.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -13,51 +13,67 @@ using System.IO; using System.Net; using System.Reflection; using System.Runtime
   void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string s, uint r); void Resolve(IntPtr h, uint f); void SetPath([MarshalAs(UnmanagedType.LPWStr)] string s); }
 class Song { public string K, A, T, Cam, Why, File; public int Bpm; public string D = ""; public int Fit = -1; public bool Star, Req; }
 static class Program {
-  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int id); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int RegisterWindowMessage(string s);
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.2";
+  public const string Ver = "1.4.3";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
-  static void Oops(Exception e) { Log("Problem: " + e); MessageBox.Show("Something went wrong. Send us a photo of this and we'll sort it:\n\n" + e.Message + "\n\n" + (e.StackTrace ?? "").Split('\n')[0], "Next Up " + Ver); }
+  // Puts everything we'd need to know in one file on the Desktop, so nobody has to go looking for a log
+  public static void Report(string why) { Log(why); try { var b = new StringBuilder(); b.AppendLine("Next Up " + Ver + " - please send us this file and we'll sort it").AppendLine().AppendLine("What happened: " + why).AppendLine("Windows " + Environment.OSVersion.Version + (Environment.Is64BitOperatingSystem ? " 64-bit" : " 32-bit") + ", .NET " + Environment.Version).AppendLine("Opened from: " + Dir);
+      foreach (Screen c in Screen.AllScreens) b.AppendLine("Screen: " + c.Bounds + (c.Primary ? " main" : "")); foreach (string f in new[] { "Next Up.exe", "nextup-engine.exe" }) { var x = new FileInfo(Path.Combine(AppDir, f)); b.AppendLine(f + ": " + (x.Exists ? x.Length + " bytes" : "missing")); }
+      string l = Path.Combine(Home, "window-log.txt"); if (File.Exists(l)) { string[] n = File.ReadAllLines(l); b.AppendLine().AppendLine("Log:"); for (int k = Math.Max(0, n.Length - 60); k < n.Length; k++) b.AppendLine(n[k]); }
+      File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Next Up problem.txt"), b.ToString()); } catch { } }
+  static void Oops(Exception e) { Splash.Done(); Report("Problem: " + e); MessageBox.Show("Next Up couldn't open.\n\nThere's a file on your Desktop called \"Next Up problem\". Send us that and we'll sort it.\n\n" + e.Message, "Next Up " + Ver, MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1, MessageBoxOptions.DefaultDesktopOnly); }
   [STAThread] static void Main(string[] a) {
     try { SetProcessDPIAware(); } catch { }
     Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
     Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate (object o, ThreadExceptionEventArgs t) { Log("Problem: " + t.Exception); };
-    AppDomain.CurrentDomain.UnhandledException += delegate (object o, UnhandledExceptionEventArgs t) { Log("Problem: " + t.ExceptionObject); };
-    try { Run(); } catch (Exception e) { Oops(e); }
+    AppDomain.CurrentDomain.UnhandledException += delegate (object o, UnhandledExceptionEventArgs t) { Report("Problem: " + t.ExceptionObject); };
+    try { Run(a.Length > 0 && a[0] == "--from-setup"); } catch (Exception e) { Oops(e); }
   }
-  static void Run() {
+  // Another copy may have been started "as administrator", and then Windows won't let us share these with it. Carry on without rather than fail.
+  static Mutex Lock(string name, out bool mine) { try { return new Mutex(true, name, out mine); } catch (Exception e) { Log(name + ": " + e.Message); mine = true; return new Mutex(true); } }
+  static EventWaitHandle Signal() { try { return new EventWaitHandle(false, EventResetMode.AutoReset, "NextUpDJAlive"); } catch (Exception e) { Log("Signal: " + e.Message); return new EventWaitHandle(false, EventResetMode.AutoReset); } }
+  static bool Take(Mutex m, int ms) { try { return m.WaitOne(ms); } catch (AbandonedMutexException) { return true; } }
+  static void ShowOpenOne() { try { AllowSetForegroundWindow(-1); } catch { } PostMessage((IntPtr)0xffff, SHOW, IntPtr.Zero, IntPtr.Zero); }
+  static void Run(bool fromSetup) {
     string me = Path.GetFullPath(Application.ExecutablePath); Dir = Path.GetDirectoryName(me); Log("Opened " + Ver + " from " + Dir + " on " + Environment.OSVersion.Version);
+    SHOW = RegisterWindowMessage("NextUpShowWindow"); Alive = Signal();
     bool installed = string.Equals(me, Path.GetFullPath(AppExe), StringComparison.OrdinalIgnoreCase);
     if (!installed) {
       if (!File.Exists(Path.Combine(Dir, "nextup-engine.exe"))) { MessageBox.Show("Nearly there. Close this, right-click the zip you downloaded, choose Extract All, then open Next Up from the new folder.", "Next Up"); return; }
-      try { Install(Dir); using (Process p = Process.Start(new ProcessStartInfo(AppExe) { WorkingDirectory = AppDir, UseShellExecute = false })) { if (Showing(p, 12000)) return; Log("The set-up copy didn't show a window"); try { p.Kill(); p.WaitForExit(3000); } catch { } } }
-      catch (Exception e) { Log("Set-up: " + e); }
-      Log("Running from the download folder instead");   // never leave the DJ with nothing on screen
-    }
-    SHOW = RegisterWindowMessage("NextUpShowWindow"); bool first;
-    using (var m = new Mutex(true, "NextUpDJWindow", out first)) {
-      if (!first) { PostMessage((IntPtr)0xffff, SHOW, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(1500);
-        bool alive = false; foreach (Process p in Others()) if (Showing(p, 2500)) alive = true;
-        if (alive) { Log("Already open, brought to the front"); return; }
-        Log("A stuck copy was closed"); foreach (Process p in Others()) Kill(p); try { m.WaitOne(4000); } catch (AbandonedMutexException) { } }
+      Splash.Open("Setting up Next Up…", "This can take a minute the first time. No need to click again.");
+      bool mine; using (var setup = Lock("NextUpDJSetup", out mine)) {
+        if (!mine && !Take(setup, 0)) { Log("Already being set up, left it to finish"); Thread.Sleep(2500); return; }   // an impatient second click must never undo the first
+        if (Ready(Dir) && Showing(null, 1500)) { Log("Already open, brought to the front"); ShowOpenOne(); return; }
+        try { Install(Dir); using (Process p = Process.Start(new ProcessStartInfo(AppExe, "--from-setup") { WorkingDirectory = AppDir, UseShellExecute = false })) { if (Showing(p, 60000)) { Log("Set up and open"); return; } Report("The set-up copy didn't show a window"); try { p.Kill(); p.WaitForExit(3000); } catch { } } }
+        catch (Exception e) { Report("Set-up: " + e); }
+        Log("Running from the download folder instead"); }   // never leave the DJ with nothing on screen
+    } else if (!fromSetup) Splash.Open("Opening Next Up…", "Just a moment");
+    bool first; using (var m = Lock("NextUpDJWindow", out first)) {
+      if (!first) { ShowOpenOne(); if (Showing(null, 2500)) { Log("Already open, brought to the front"); return; }
+        // it may only be slow to start, so give a new one a full minute before calling it stuck
+        while (Newest() < 60) { if (Showing(null, 1000)) { Log("It was still opening"); ShowOpenOne(); return; } if (Others().Count == 0) break; }
+        Log("A stuck copy was closed"); foreach (Process p in Others()) Kill(p); Take(m, 4000); }
       Stop(); Application.Run(new Win()); GC.KeepAlive(m); }
   }
+  static bool Ready(string dir) { try { foreach (string f in new[] { "Next Up.exe", "nextup-engine.exe" }) { string from = f == "Next Up.exe" ? Application.ExecutablePath : Path.Combine(dir, f), to = Path.Combine(AppDir, f); if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(from).Length) return false; } return true; } catch { return false; } }
+  static double Newest() { double s = 1e9; foreach (Process p in Others()) try { s = Math.Min(s, (DateTime.Now - p.StartTime).TotalSeconds); } catch { } return s; }
   static List<Process> Others() { int id = Process.GetCurrentProcess().Id; var r = new List<Process>(); foreach (Process p in Process.GetProcessesByName("Next Up")) if (p.Id != id) r.Add(p); return r; }
   static void Kill(Process p) { try { p.Kill(); p.WaitForExit(3000); } catch (Exception e) { Log("Couldn't close " + p.Id + ": " + e.Message); } }
   // the open window ticks this twice a second, so a frozen copy is easy to tell from a healthy one
-  public static EventWaitHandle Alive = new EventWaitHandle(false, EventResetMode.AutoReset, "NextUpDJAlive");
-  static bool Showing(Process p, int ms) { Alive.Reset(); for (int t = 0; t < ms; t += 250) { if (Alive.WaitOne(250)) return true; try { if (p.HasExited) return false; } catch { } } return false; }
+  public static EventWaitHandle Alive;
+  static bool Showing(Process p, int ms) { Alive.Reset(); for (int t = 0; t < ms; t += 250) { if (Alive.WaitOne(250)) return true; try { if (p != null && p.HasExited) return false; } catch { } } return false; }
   // Closes an older copy (1.3 ran in the background as NextUp.exe) and any leftover engine
   public static void Stop() { int id = Process.GetCurrentProcess().Id;
     foreach (string n in new[] { "NextUp", "nextup-engine" }) foreach (Process p in Process.GetProcessesByName(n)) try { if (p.Id != id) { p.Kill(); p.WaitForExit(3000); } } catch { } }
   static void Install(string dir) {
     foreach (Process p in Others()) Kill(p); Stop(); Directory.CreateDirectory(AppDir);
-    foreach (string f in new[] { "nextup-engine.exe", "Next Up.exe" }) { string from = f == "Next Up.exe" ? Application.ExecutablePath : Path.Combine(dir, f), to = Path.Combine(AppDir, f); Exception last = null;
+    foreach (string f in new[] { "nextup-engine.exe", "Next Up.exe" }) { string from = f == "Next Up.exe" ? Application.ExecutablePath : Path.Combine(dir, f), to = Path.Combine(AppDir, f); Exception last = null; if (Ready(dir)) break;   // already there: copying 160MB again only sets the antivirus off
       for (int i = 0; i < 12; i++) { last = null; try { File.Copy(from, to, true); File.SetAttributes(to, FileAttributes.Normal); break; } catch (Exception e) { last = e; if (File.Exists(to) && new FileInfo(to).Length == new FileInfo(from).Length) { last = null; break; } Thread.Sleep(500); } }
       if (last != null) throw last; }
     Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)); Shortcut(Environment.GetFolderPath(Environment.SpecialFolder.Programs));
@@ -70,13 +86,20 @@ static class Program {
     catch (Exception e) { Log("Shortcut " + folder + ": " + e.Message); }
   }
 }
+// Something on screen from the very first second
+class Splash : Form { static Splash one; static volatile bool done; static ManualResetEvent up = new ManualResetEvent(false);
+  Splash(string t, string s) { float z; using (Graphics g = CreateGraphics()) z = Math.Max(1f, g.DpiX / 96f); FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.CenterScreen; BackColor = Win.Accent; Size = new Size((int)(400 * z), (int)(104 * z)); Text = "Opening";
+    Controls.Add(new Label { Text = s, Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 9.5f), TextAlign = ContentAlignment.TopCenter }); Controls.Add(new Label { Text = t, Dock = DockStyle.Top, Height = (int)(60 * z), ForeColor = Color.White, Font = new Font("Segoe UI", 15f, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter }); }
+  protected override bool ShowWithoutActivation { get { return true; } }
+  public static void Open(string t, string s) { var th = new Thread(delegate () { try { one = new Splash(t, s); one.Shown += delegate { up.Set(); if (done) one.Close(); }; Application.Run(one); } catch (Exception e) { Program.Log("Splash: " + e.Message); up.Set(); } }) { IsBackground = true }; th.SetApartmentState(ApartmentState.STA); th.Start(); up.WaitOne(3000); }
+  public static void Done() { done = true; try { if (one != null && one.IsHandleCreated) one.BeginInvoke((MethodInvoker)delegate { one.Close(); }); } catch { } } }
 class Flat : Label { public bool On; public Flat(string t) { Text = t; AutoSize = false; TextAlign = ContentAlignment.MiddleCenter; Cursor = Cursors.Hand; ForeColor = Win.Soft; }
   protected override void OnPaint(PaintEventArgs e) { e.Graphics.Clear(On ? Win.Accent : Win.Panel2); TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, On ? Color.White : Win.Soft, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis); } }
 class Rows : Control { public Rows() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); } }
 class Win : Form {
   public static Color Bg = Color.FromArgb(18, 16, 24), Panel = Color.FromArgb(30, 27, 38), Panel2 = Color.FromArgb(44, 40, 55), Ink = Color.FromArgb(244, 241, 248), Soft = Color.FromArgb(168, 160, 184), Accent = Color.FromArgb(214, 40, 110), Go = Color.FromArgb(92, 214, 140), Gold = Color.FromArgb(255, 200, 90), Bad = Color.FromArgb(255, 120, 120);
   float S = 1; int RowH, Off; List<Song> L = new List<Song>(); Rows list; Label now, foot; TextBox q; Flat down, keep, up, gems, pin; Panel head, bar; ToolTip tip = new ToolTip();
-  string dir = "keep", query = "", flash = ""; bool hidden, stop; Process engine; Point press; int pressRow = -1, hover = -1; volatile bool dirty = true; DateTime flashTill = DateTime.MinValue; System.Windows.Forms.Timer ft;
+  string dir = "keep", query = "", flash = ""; bool hidden, stop, wantTop = true; DateTime lastFront = DateTime.MinValue; Process engine; Point press; int pressRow = -1, hover = -1; volatile bool dirty = true; DateTime flashTill = DateTime.MinValue; System.Windows.Forms.Timer ft;
   string Cfg { get { return Path.Combine(Program.Home, "window.txt"); } }
   int Z(float v) { return (int)Math.Round(v * S); }
   public Win() {
@@ -86,7 +109,7 @@ class Win : Form {
     RowH = Z(42); Rectangle wa = Screen.PrimaryScreen.WorkingArea; Bounds = new Rectangle(wa.Right - Z(330), wa.Top + Z(20), Z(320), Z(380)); LoadCfg();
     head = new Panel { Dock = DockStyle.Top, Height = Z(26), BackColor = Bg };
     now = new Label { Dock = DockStyle.Fill, Text = "Starting…", ForeColor = Soft, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Padding = new Padding(Z(6), 0, 0, 0) };
-    pin = new Flat("On top") { Dock = DockStyle.Right, Width = Z(52), On = TopMost }; pin.Click += delegate { TopMost = !TopMost; pin.On = TopMost; pin.Invalidate(); SaveCfg(); };
+    pin = new Flat("On top") { Dock = DockStyle.Right, Width = Z(52), On = wantTop }; pin.Click += delegate { pin.On = !pin.On; TopMost = pin.On; pin.Invalidate(); SaveCfg(); };
     head.Controls.Add(now); head.Controls.Add(pin);
     bar = new Panel { Dock = DockStyle.Top, Height = Z(26), BackColor = Bg };
     q = new TextBox { BorderStyle = BorderStyle.FixedSingle, BackColor = Panel, ForeColor = Ink }; q.TextChanged += delegate { query = q.Text.Trim(); Off = 0; dirty = true; };
@@ -101,14 +124,18 @@ class Win : Form {
     ft = new System.Windows.Forms.Timer { Interval = 500 }; ft.Tick += delegate { if (Visible) try { Program.Alive.Set(); } catch { } if (flash != "" && DateTime.Now > flashTill) { flash = ""; foot.Text = Hint; foot.ForeColor = Soft; } }; ft.Start();
     ResizeEnd += delegate { SaveCfg(); };
     FormClosing += delegate { stop = true; SaveCfg(); try { if (engine != null && !engine.HasExited) engine.Kill(); } catch { } };
-    Shown += delegate { StartEngine(); new Thread(Loop) { IsBackground = true }.Start(); };
+    Shown += delegate { Program.Log("Window on screen at " + Bounds); Front(); Splash.Done(); try { Program.Alive.Set(); } catch { }
+      new Thread(delegate () { StartEngine(); Loop(); }) { IsBackground = true }.Start(); };
   }
+  // comes up in front even if "On top" was switched off last time, so it can't open hidden behind the DJ software
+  void Front() { Rectangle wa = Screen.FromControl(this).WorkingArea; if (Rectangle.Intersect(wa, Bounds).Height < Z(120) || Rectangle.Intersect(wa, Bounds).Width < Z(120)) { wa = Screen.PrimaryScreen.WorkingArea; Bounds = new Rectangle(wa.Right - Z(330), wa.Top + Z(20), Z(320), Z(380)); }
+    if (!Visible) Show(); if (!TopMost) TopMost = true; try { Program.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x43); Program.SetForegroundWindow(Handle); } catch { } if (!pin.On) { var t = new System.Windows.Forms.Timer { Interval = 4000 }; t.Tick += delegate { t.Dispose(); if (!pin.On) TopMost = false; }; t.Start(); } }
   const string Hint = "Drag a song onto a deck  ·  star = shortlist  ·  X = hide";
   Flat Dir(string t, string d) { var f = new Flat(t); f.Click += delegate { dir = d; down.On = d == "down"; keep.On = d == "keep"; up.On = d == "up"; bar.Invalidate(true); Off = 0; dirty = true; }; return f; }
   void LayBar() { int w = bar.ClientSize.Width, b = Z(42), x = w - 4 * (b + Z(2)); if (q == null || gems == null) return; q.SetBounds(Z(4), Z(1), Math.Max(Z(40), x - Z(8)), Z(22)); foreach (Flat f in new[] { down, keep, up, gems }) { f.SetBounds(x, Z(1), b, Z(22)); x += b + Z(2); } }
   void StartEngine() { try { var i = new ProcessStartInfo(Path.Combine(Program.Dir, "nextup-engine.exe")) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Program.Dir };
       i.EnvironmentVariables["NEXTUP_NO_OPEN"] = "1"; i.EnvironmentVariables["NEXTUP_PARENT"] = Process.GetCurrentProcess().Id.ToString(); i.EnvironmentVariables["NEXTUP_DATA"] = Path.Combine(Program.Home, "data"); engine = Process.Start(i); }
-    catch (Exception e) { Program.Log("Engine: " + e); now.Text = "Couldn't start: " + e.Message; } }
+    catch (Exception e) { Program.Report("Engine: " + e); Ui(delegate { now.Text = "Couldn't start: " + e.Message; now.ForeColor = Bad; }); } }
   static string Get(string u) { var r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + Program.Port + u); r.Proxy = null; r.Timeout = 8000; using (var s = new StreamReader(r.GetResponse().GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd(); }
   static string Str(IDictionary<string, object> d, string k) { object v; return d != null && d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
   static int Int(IDictionary<string, object> d, string k) { double x; return double.TryParse(Str(d, k), out x) ? (int)Math.Round(x) : 0; }
@@ -155,7 +182,7 @@ class Win : Form {
     if (s.File == "") { Flash("Streaming song: right-click, Copy name, then search it", Gold); return; } if (!File.Exists(s.File)) { Flash("Can't find that file. Is your music drive plugged in?", Bad); return; }
     var data = new DataObject(); data.SetData(DataFormats.FileDrop, new[] { s.File }); var r = list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link | DragDropEffects.Move & 0); if (r != DragDropEffects.None) Flash("Sent: " + s.T, Go); }
   void Up_(object o, MouseEventArgs e) { if (pressRow >= 0 && pressRow < L.Count) Flash("Drag it onto a deck to load it", Soft); pressRow = -1; }
-  void LoadCfg() { try { string[] v = File.ReadAllText(Cfg).Split(','); var r = new Rectangle(int.Parse(v[0]), int.Parse(v[1]), int.Parse(v[2]), int.Parse(v[3])); foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(new Rectangle(r.X + 20, r.Y, 60, 20))) { Bounds = r; break; } TopMost = v[4] == "1"; } catch { } }
-  void SaveCfg() { try { Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; File.WriteAllText(Cfg, r.X + "," + r.Y + "," + r.Width + "," + r.Height + "," + (TopMost ? 1 : 0)); } catch { } }
-  protected override void WndProc(ref Message m) { if (Program.SHOW != 0 && m.Msg == Program.SHOW) { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Rectangle wa = Screen.FromControl(this).WorkingArea; if (!wa.IntersectsWith(Bounds)) Location = new Point(wa.Right - Width - 10, wa.Top + 20); Show(); BringToFront(); Activate(); } base.WndProc(ref m); }
+  void LoadCfg() { try { string[] v = File.ReadAllText(Cfg).Split(','); var r = new Rectangle(int.Parse(v[0]), int.Parse(v[1]), int.Parse(v[2]), int.Parse(v[3])); foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(new Rectangle(r.X + 20, r.Y, 60, 20))) { Bounds = r; break; } wantTop = v[4] == "1"; } catch { } }
+  void SaveCfg() { try { Rectangle r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; File.WriteAllText(Cfg, r.X + "," + r.Y + "," + r.Width + "," + r.Height + "," + (pin == null || pin.On ? 1 : 0)); } catch { } }
+  protected override void WndProc(ref Message m) { if (Program.SHOW != 0 && m.Msg == Program.SHOW) { if ((DateTime.Now - lastFront).TotalSeconds > 1.5) { lastFront = DateTime.Now; BeginInvoke((MethodInvoker)delegate { if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal; Front(); }); } } base.WndProc(ref m); }
 }
