@@ -13,7 +13,9 @@ const mtime = p => { try { return fs.statSync(p).mtimeMs; } catch { return 0; } 
 const WIN = process.platform === 'win32';
 const volumes = () => process.platform === 'darwin' ? ls('/Volumes').map(v => path.join('/Volumes', v)) : WIN ? [...'DEFGHIJKLMNOPQRSTUVWXYZ'].map(l => l + ':\\').filter(exists) : [];
 // Windows: read one text value from the registry (read-only)
-const reg = (key, name) => { if (!WIN) return ''; try { const o = execFileSync('reg', ['query', key, '/v', name], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 });
+// Next Up's own window looks these up and passes them in, so nothing has to flash a black command box on screen
+const GIVEN = (() => { try { return JSON.parse(process.env.NEXTUP_FOLDERS || ''); } catch { return null; } })();
+const reg = (key, name) => { if (!WIN) return ''; if (GIVEN) return GIVEN[name] || ''; try { const o = execFileSync('reg', ['query', key, '/v', name], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], timeout: 5000 });
   const m = o.match(/REG_(?:EXPAND_)?SZ\s+(.+?)\s*$/m); return m ? m[1].replace(/%([^%]+)%/g, (x, v) => process.env[v] || x) : ''; } catch { return ''; } };
 const SHELL = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders';
 const uniqP = a => [...new Set(a.filter(Boolean))];
@@ -68,7 +70,7 @@ export function vdj(opts = {}) {
           let a = attr(b, 'Tags', 'Author'), t = attr(b, 'Tags', 'Title'); if (!a || !t) [a, t] = fromFilename(p);
           if (!t || /\.vdjsample$/i.test(p)) continue;
           const raw = parseFloat(attr(b, 'Scan', 'Bpm')); const bpm = raw > 0 ? bpmOk(raw < 2 ? 60 / raw : raw) : null;
-          out.push({ a, t, p, bpm, cam: toCam(attr(b, 'Scan', 'Key') || attr(b, 'Tags', 'Key')), genre: attr(b, 'Tags', 'Genre'), plays: +attr(b, 'Infos', 'PlayCount') || 0, local: !/^(netsearch|td|bp)/i.test(p) }); } }
+          out.push({ a, t, p, bpm, cam: toCam(attr(b, 'Scan', 'Key') || attr(b, 'Tags', 'Key')), genre: attr(b, 'Tags', 'Genre'), plays: +attr(b, 'Infos', 'PlayCount') || 0, len: +attr(b, 'Infos', 'SongLength') || 0, local: !/^(netsearch|td|bp)/i.test(p) }); } }
       return out;
     },
     sessions() {
@@ -231,11 +233,11 @@ export function traktorBroadcast(src, port = +(process.env.NEXTUP_ICECAST_PORT |
 const fileUrl = u => { try { return decodeURIComponent(String(u).replace(/^file:\/\/localhost/, '').replace(/^file:\/\//, '')).replace(/^\/([A-Za-z]:)/, '$1'); } catch { return String(u); } };
 export function rekordbox(opts = {}) {
   const xml = opts.xml || [process.env.REKORDBOX_XML, ...[...DOCS, ...MUSIC].flatMap(d => [path.join(d, 'rekordbox/rekordbox.xml'), path.join(d, 'rekordbox.xml')]), path.join(HOME, 'Desktop/rekordbox.xml')].filter(Boolean).find(exists);
-  const helper = opts.helper;   // path to rekordbox-helper.py, used if Python + pyrekordbox are installed
+  const helper = opts.helper && fs.existsSync(opts.helper) ? opts.helper : null;   // path to rekordbox-helper.py, used if Python + pyrekordbox are installed
   const hasRB = exists(path.join(HOME, 'Library/Pioneer/rekordbox')) || exists(path.join(HOME, 'AppData/Roaming/Pioneer/rekordbox'));
   if (!xml && !hasRB) return null;
   const cache = { lib: null, ses: [], at: 0, busy: false, ok: null };
-  const runHelper = (args) => new Promise(res => execFile(process.platform === 'win32' ? 'python' : 'python3', [helper, ...args], { timeout: 60000, maxBuffer: 64 << 20 }, (e, out) => { if (e) return res(null); try { res(JSON.parse(out)); } catch { res(null); } }));
+  const runHelper = (args) => new Promise(res => execFile(process.platform === 'win32' ? 'python' : 'python3', [helper, ...args], { timeout: 60000, maxBuffer: 64 << 20, windowsHide: true }, (e, out) => { if (e) return res(null); try { res(JSON.parse(out)); } catch { res(null); } }));
   const refresh = async () => { if (!helper || cache.busy || cache.ok === false) return; cache.busy = true;
     const r = await runHelper(['history']); cache.busy = false; if (!r) { if (cache.ok === null) { cache.ok = false; console.log('rekordbox: live history off (install Python + pyrekordbox to turn it on). Tap "Playing now" instead.'); } return; }
     cache.ok = true; cache.ses = r; cache.at = Date.now(); };

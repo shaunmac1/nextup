@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.4.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.5.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -18,7 +18,7 @@ static class Program {
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.4";
+  public const string Ver = "1.4.5";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
@@ -130,11 +130,13 @@ class Win : Form {
   // comes up in front even if "On top" was switched off last time, so it can't open hidden behind the DJ software
   void Front() { Rectangle wa = Screen.FromControl(this).WorkingArea; if (Rectangle.Intersect(wa, Bounds).Height < Z(120) || Rectangle.Intersect(wa, Bounds).Width < Z(120)) { wa = Screen.PrimaryScreen.WorkingArea; Bounds = new Rectangle(wa.Right - Z(330), wa.Top + Z(20), Z(320), Z(380)); }
     if (!Visible) Show(); if (!TopMost) TopMost = true; try { Program.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x43); Program.SetForegroundWindow(Handle); } catch { } if (!pin.On) { var t = new System.Windows.Forms.Timer { Interval = 4000 }; t.Tick += delegate { t.Dispose(); if (!pin.On) TopMost = false; }; t.Start(); } }
-  const string Hint = "Drag a song onto a deck  ·  star = shortlist  ·  X = hide";
+  string Hint = "Drag a song onto a deck  ·  star = shortlist  ·  X = hide"; int total;
   Flat Dir(string t, string d) { var f = new Flat(t); f.Click += delegate { dir = d; down.On = d == "down"; keep.On = d == "keep"; up.On = d == "up"; bar.Invalidate(true); Off = 0; dirty = true; }; return f; }
   void LayBar() { int w = bar.ClientSize.Width, b = Z(42), x = w - 4 * (b + Z(2)); if (q == null || gems == null) return; q.SetBounds(Z(4), Z(1), Math.Max(Z(40), x - Z(8)), Z(22)); foreach (Flat f in new[] { down, keep, up, gems }) { f.SetBounds(x, Z(1), b, Z(22)); x += b + Z(2); } }
+  static string Folders() { string v = ""; try { using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("Software\\VirtualDJ")) if (k != null) v = (k.GetValue("HomeFolder") ?? "").ToString(); } catch { }
+    return new JavaScriptSerializer().Serialize(new Dictionary<string, string> { { "Personal", Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) }, { "My Music", Environment.GetFolderPath(Environment.SpecialFolder.MyMusic) }, { "HomeFolder", v } }); }
   void StartEngine() { try { var i = new ProcessStartInfo(Path.Combine(Program.Dir, "nextup-engine.exe")) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Program.Dir };
-      i.EnvironmentVariables["NEXTUP_NO_OPEN"] = "1"; i.EnvironmentVariables["NEXTUP_PARENT"] = Process.GetCurrentProcess().Id.ToString(); i.EnvironmentVariables["NEXTUP_DATA"] = Path.Combine(Program.Home, "data"); engine = Process.Start(i); }
+      i.EnvironmentVariables["NEXTUP_NO_OPEN"] = "1"; i.EnvironmentVariables["NEXTUP_PARENT"] = Process.GetCurrentProcess().Id.ToString(); i.EnvironmentVariables["NEXTUP_DATA"] = Path.Combine(Program.Home, "data"); i.EnvironmentVariables["NEXTUP_FOLDERS"] = Folders(); engine = Process.Start(i); }
     catch (Exception e) { Program.Report("Engine: " + e); Ui(delegate { now.Text = "Couldn't start: " + e.Message; now.ForeColor = Bad; }); } }
   static string Get(string u) { var r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + Program.Port + u); r.Proxy = null; r.Timeout = 8000; using (var s = new StreamReader(r.GetResponse().GetResponseStream(), Encoding.UTF8)) return s.ReadToEnd(); }
   static string Str(IDictionary<string, object> d, string k) { object v; return d != null && d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
@@ -147,7 +149,7 @@ class Win : Form {
         foreach (object x in (IEnumerable)(d[n != null ? "next" : "found"])) { var t = (IDictionary<string, object>)x; var g = new Song { K = Str(t, "k"), A = Str(t, "a"), T = Str(t, "t"), Cam = Str(t, "cam"), Bpm = Int(t, "bpm"), Why = Str(t, "why"), File = Str(t, "file").Replace('/', '\\'), Star = Str(t, "prep") == "True", Req = Str(t, "req") == "True" };
           if (n != null) { g.Fit = Str(t, "compat") == "" ? -1 : Int(t, "compat"); string db = Str(t, "dbpm"); if (db != "") g.D = (Int(t, "dbpm") > 0 ? "+" : "") + db; } r.Add(g); }
         string head = n == null ? Int(d, "songs") + " songs found. Play a track to start" : "Now: " + Str(n, "t") + (Int(n, "bpm") > 0 ? "  " + Int(n, "bpm") : "") + (Str(n, "cam") != "" ? "  " + Str(n, "cam") : "");
-        Ui(delegate { L = r; now.Text = head; tip.SetToolTip(now, n == null ? head : Str(n, "t") + " - " + Str(n, "a")); now.ForeColor = n == null ? Soft : Go; Clamp(); }); }
+        int songs = Int(d, "songs"); Ui(delegate { if (songs != total && songs > 0) { total = songs; Hint = "Drag onto a deck  ·  " + songs.ToString("N0") + " songs ready"; if (flash == "") foot.Text = Hint; } L = r; now.Text = head; tip.SetToolTip(now, n == null ? head : Str(n, "t") + " - " + Str(n, "a")); now.ForeColor = n == null ? Soft : Go; Clamp(); }); }
       catch (Exception) { last = ""; if (++fails == 12) Ui(delegate { now.Text = "Restarting…"; try { if (engine == null || engine.HasExited) StartEngine(); } catch { } fails = 0; }); } } }
   void Ui(MethodInvoker f) { try { if (!stop && IsHandleCreated) BeginInvoke(f); } catch { } }
   void Flash(string t, Color c) { flash = t; flashTill = DateTime.Now.AddSeconds(4); foot.Text = t; foot.ForeColor = c; }
@@ -159,11 +161,11 @@ class Win : Form {
     using (var bold = new Font("Segoe UI", 9.5f, FontStyle.Bold)) using (var small = new Font("Segoe UI", 8f)) for (int i = Off / RowH; i < L.Count; i++) { int y = i * RowH - Off; if (y > list.ClientSize.Height) break; Song x = L[i];
       using (var b = new SolidBrush(i == hover ? Panel2 : Panel)) g.FillRectangle(b, Z(3), y + 1, w - Z(6), RowH - 2);
       using (var b = new SolidBrush(x.Fit > 0 ? Go : x.Fit == 0 ? Bad : Panel2)) g.FillRectangle(b, Z(3), y + 1, Z(3), RowH - 2);
-      int bw = Z(24), rx = w - Z(6) - 2 * bw, ix = rx - Z(46);
+      int bw = Z(24), rx = w - Z(6) - 2 * bw, ix = rx - Z(64);
       TextRenderer.DrawText(g, (x.Req ? "ASKED: " : "") + x.T, bold, new Rectangle(Z(9), y + Z(2), ix - Z(10), Z(20)), x.File == "" ? Soft : x.Req ? Gold : Ink, one);
       TextRenderer.DrawText(g, x.A, small, new Rectangle(Z(9), y + Z(21), ix - Z(10), Z(17)), Soft, one);
-      TextRenderer.DrawText(g, x.Bpm > 0 ? x.Bpm + (x.D != "" && x.D != "0" ? " (" + x.D + ")" : "") : "-", small, new Rectangle(ix, y + Z(2), Z(46), Z(20)), Ink, one | TextFormatFlags.Right);
-      TextRenderer.DrawText(g, x.Cam, small, new Rectangle(ix, y + Z(21), Z(46), Z(17)), x.Fit > 0 ? Go : Soft, one | TextFormatFlags.Right);
+      TextRenderer.DrawText(g, x.Bpm > 0 ? x.Bpm + (x.D != "" && x.D != "0" ? " (" + x.D + ")" : "") : "-", small, new Rectangle(ix, y + Z(2), Z(64), Z(20)), Ink, one | TextFormatFlags.Right);
+      TextRenderer.DrawText(g, x.Cam, small, new Rectangle(ix, y + Z(21), Z(64), Z(17)), x.Fit > 0 ? Go : Soft, one | TextFormatFlags.Right);
       Star(g, rx + bw / 2f, y + RowH / 2f, x.Star);
       using (var p = new Pen(Soft, Z(2))) { float cx = rx + bw * 1.5f, cy = y + RowH / 2f, r = Z(4); g.SmoothingMode = SmoothingMode.AntiAlias; g.DrawLine(p, cx - r, cy - r, cx + r, cy + r); g.DrawLine(p, cx - r, cy + r, cx + r, cy - r); g.SmoothingMode = SmoothingMode.Default; } } }
   void Star(Graphics g, float cx, float cy, bool on) { var p = new PointF[10]; for (int i = 0; i < 10; i++) { double a = Math.PI * i / 5 - Math.PI / 2, r = Z(8) * (i % 2 == 0 ? 1 : .45); p[i] = new PointF(cx + (float)(r * Math.Cos(a)), cy + (float)(r * Math.Sin(a))); }
