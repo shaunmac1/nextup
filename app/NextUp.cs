@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.6.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.5.0.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -11,14 +11,14 @@ using System.IO; using System.Net; using System.Reflection; using System.Runtime
   void GetHotkey(out short k); void SetHotkey(short k); void GetShowCmd(out int c); void SetShowCmd(int c);
   void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder s, int n, out int i); void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string s, int i);
   void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string s, uint r); void Resolve(IntPtr h, uint f); void SetPath([MarshalAs(UnmanagedType.LPWStr)] string s); }
-class Song { public string K, A, T, Cam, Why, File; public int Bpm; public string D = ""; public int Fit = -1; public bool Star, Req; }
+class Song { public string K, A, T, Cam, Why, File, KeyQ = ""; public int Bpm; public string D = ""; public int Fit = -1; public bool Star, Req; }
 static class Program {
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int id); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int t, uint f);
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern int RegisterWindowMessage(string s);
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.6";
+  public const string Ver = "1.5.0";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
@@ -114,7 +114,7 @@ class Flat : Label { public bool On; public Flat(string t) { Text = t; AutoSize 
 class Rows : Control { public Rows() { SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.Selectable, true); } }
 class Win : Form {
   public static Color Bg = Color.FromArgb(18, 16, 24), Panel = Color.FromArgb(30, 27, 38), Panel2 = Color.FromArgb(44, 40, 55), Ink = Color.FromArgb(244, 241, 248), Soft = Color.FromArgb(168, 160, 184), Accent = Color.FromArgb(214, 40, 110), Go = Color.FromArgb(92, 214, 140), Gold = Color.FromArgb(255, 200, 90), Bad = Color.FromArgb(255, 120, 120);
-  float S = 1; int RowH, Off; List<Song> L = new List<Song>(); Rows list; Label now, foot; TextBox q; Flat down, keep, up, gems, pin; Panel head, bar; ToolTip tip = new ToolTip();
+  float S = 1; int RowH, Off; List<Song> L = new List<Song>(); Rows list; Label now, foot; TextBox q; Flat down, keep, up, gems, pin, crateBtn; string crate = ""; Panel head, bar; ToolTip tip = new ToolTip();
   string dir = "keep", query = "", flash = ""; bool hidden, stop, wantTop = true; DateTime lastFront = DateTime.MinValue; Process engine; Point press; int pressRow = -1, hover = -1; volatile bool dirty = true; DateTime flashTill = DateTime.MinValue; System.Windows.Forms.Timer ft;
   string Cfg { get { return Path.Combine(Program.Home, "window.txt"); } }
   int Z(float v) { return (int)Math.Round(v * S); }
@@ -133,10 +133,11 @@ class Win : Form {
     gems = new Flat("Gems"); gems.Click += delegate { hidden = !hidden; gems.On = hidden; gems.Invalidate(); Off = 0; dirty = true; };
     tip.SetToolTip(q, "Search your library"); tip.SetToolTip(down, "Bring the energy down"); tip.SetToolTip(keep, "Keep the energy where it is"); tip.SetToolTip(up, "Lift the energy"); tip.SetToolTip(gems, "Good songs you own but hardly ever play"); tip.SetToolTip(pin, "Stay in front of your DJ software");
     bar.Controls.AddRange(new Control[] { q, down, keep, up, gems }); bar.Resize += delegate { LayBar(); };
+    crateBtn = new Flat("") { Dock = DockStyle.Top, Height = Z(21) }; crateBtn.Click += delegate { PickCrate(); }; tip.SetToolTip(crateBtn, "Pick one of your crates, or use all your music"); try { crate = File.ReadAllText(Path.Combine(Program.Home, "crate.txt")).Trim(); } catch { } NameCrate();
     foot = new Label { Dock = DockStyle.Bottom, Height = Z(18), ForeColor = Soft, Font = new Font("Segoe UI", 7.5f), TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true, Text = Hint };
     list = new Rows { Dock = DockStyle.Fill, BackColor = Bg, Font = Font }; list.Paint += Draw; list.MouseDown += Down; list.MouseMove += Move_; list.MouseUp += Up_; list.MouseLeave += delegate { hover = -1; list.Invalidate(); };
     MouseWheel += Wheel; list.MouseWheel += Wheel; list.Resize += delegate { Clamp(); };
-    Controls.Add(list); Controls.Add(foot); Controls.Add(bar); Controls.Add(head); LayBar();
+    Controls.Add(list); Controls.Add(foot); Controls.Add(crateBtn); Controls.Add(bar); Controls.Add(head); LayBar();
     ft = new System.Windows.Forms.Timer { Interval = 500 }; ft.Tick += delegate { if (Visible) try { Program.Alive.Set(); } catch { } if (flash != "" && DateTime.Now > flashTill) { flash = ""; foot.Text = Hint; foot.ForeColor = Soft; } }; ft.Start();
     ResizeEnd += delegate { SaveCfg(); };
     FormClosing += delegate { stop = true; SaveCfg(); try { if (engine != null && !engine.HasExited) engine.Kill(); } catch { } };
@@ -163,10 +164,10 @@ class Win : Form {
   static int Int(IDictionary<string, object> d, string k) { double x; return double.TryParse(Str(d, k), out x) ? (int)Math.Round(x) : 0; }
   void Loop() { string last = ""; int fails = 0; DateTime next = DateTime.MinValue;
     while (!stop) { if (!dirty && DateTime.Now < next) { Thread.Sleep(80); continue; } dirty = false; next = DateTime.Now.AddSeconds(2);
-      try { string s = Get("/win?n=20&dir=" + dir + "&tab=" + (hidden ? "discover" : "proven") + "&q=" + Uri.EscapeDataString(query)); fails = 0; if (s == last) continue; last = s;
+      try { string s = Get("/win?n=20&dir=" + dir + "&tab=" + (hidden ? "discover" : "proven") + "&q=" + Uri.EscapeDataString(query) + "&crate=" + Uri.EscapeDataString(crate)); fails = 0; if (s == last) continue; last = s;
         if (s.StartsWith("<")) { Ui(delegate { now.Text = "Looking for Virtual DJ, Serato or Traktor… open it and play a track"; }); continue; }
         var d = (IDictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = 9999999 }.DeserializeObject(s); object o; var n = d.TryGetValue("now", out o) ? o as IDictionary<string, object> : null; var r = new List<Song>();
-        foreach (object x in (IEnumerable)(d[n != null ? "next" : "found"])) { var t = (IDictionary<string, object>)x; var g = new Song { K = Str(t, "k"), A = Str(t, "a"), T = Str(t, "t"), Cam = Str(t, "cam"), Bpm = Int(t, "bpm"), Why = Str(t, "why"), File = Str(t, "file").Replace('/', '\\'), Star = Str(t, "prep") == "True", Req = Str(t, "req") == "True" };
+        foreach (object x in (IEnumerable)(d[n != null ? "next" : "found"])) { var t = (IDictionary<string, object>)x; var g = new Song { K = Str(t, "k"), A = Str(t, "a"), T = Str(t, "t"), Cam = Str(t, "cam"), Bpm = Int(t, "bpm"), Why = Str(t, "why"), KeyQ = Str(t, "keyq"), File = Str(t, "file").Replace('/', '\\'), Star = Str(t, "prep") == "True", Req = Str(t, "req") == "True" };
           if (n != null) { g.Fit = Str(t, "compat") == "" ? -1 : Int(t, "compat"); string db = Str(t, "dbpm"); if (db != "") g.D = (Int(t, "dbpm") > 0 ? "+" : "") + db; } r.Add(g); }
         string head = n == null ? Int(d, "songs") + " songs found. Play a track to start" : "Now: " + Str(n, "t") + (Int(n, "bpm") > 0 ? "  " + Int(n, "bpm") : "") + (Str(n, "cam") != "" ? "  " + Str(n, "cam") : "");
         int songs = Int(d, "songs"); Ui(delegate { if (songs != total && songs > 0) { total = songs; Hint = "Drag onto a deck  ·  " + songs.ToString("N0") + " songs ready"; if (flash == "") foot.Text = Hint; } L = r; now.Text = head; tip.SetToolTip(now, n == null ? head : Str(n, "t") + " - " + Str(n, "a")); now.ForeColor = n == null ? Soft : Go; Clamp(); }); }
@@ -185,23 +186,30 @@ class Win : Form {
       TextRenderer.DrawText(g, (x.Req ? "ASKED: " : "") + x.T, bold, new Rectangle(Z(9), y + Z(2), ix - Z(10), Z(20)), x.File == "" ? Soft : x.Req ? Gold : Ink, one);
       TextRenderer.DrawText(g, x.A, small, new Rectangle(Z(9), y + Z(21), ix - Z(10), Z(17)), Soft, one);
       TextRenderer.DrawText(g, x.Bpm > 0 ? x.Bpm + (x.D != "" && x.D != "0" ? " (" + x.D + ")" : "") : "-", small, new Rectangle(ix, y + Z(2), Z(64), Z(20)), Ink, one | TextFormatFlags.Right);
-      TextRenderer.DrawText(g, x.Cam, small, new Rectangle(ix, y + Z(21), Z(64), Z(17)), x.Fit > 0 ? Go : Soft, one | TextFormatFlags.Right);
+      TextRenderer.DrawText(g, x.Cam + (x.KeyQ != "" ? " ?" : ""), small, new Rectangle(ix, y + Z(21), Z(64), Z(17)), x.KeyQ != "" ? Gold : x.Fit > 0 ? Go : Soft, one | TextFormatFlags.Right);
       Star(g, rx + bw / 2f, y + RowH / 2f, x.Star);
       using (var p = new Pen(Soft, Z(2))) { float cx = rx + bw * 1.5f, cy = y + RowH / 2f, r = Z(4); g.SmoothingMode = SmoothingMode.AntiAlias; g.DrawLine(p, cx - r, cy - r, cx + r, cy + r); g.DrawLine(p, cx - r, cy + r, cx + r, cy - r); g.SmoothingMode = SmoothingMode.Default; } } }
   void Star(Graphics g, float cx, float cy, bool on) { var p = new PointF[10]; for (int i = 0; i < 10; i++) { double a = Math.PI * i / 5 - Math.PI / 2, r = Z(8) * (i % 2 == 0 ? 1 : .45); p[i] = new PointF(cx + (float)(r * Math.Cos(a)), cy + (float)(r * Math.Sin(a))); }
     g.SmoothingMode = SmoothingMode.AntiAlias; if (on) using (var b = new SolidBrush(Gold)) g.FillPolygon(b, p); else using (var n = new Pen(Soft, Z(1.4f))) g.DrawPolygon(n, p); g.SmoothingMode = SmoothingMode.Default; }
+  void NameCrate() { crateBtn.Text = crate == "" ? "All my music  \u25BE" : crate.Substring(crate.LastIndexOf('/') + 1) + "  \u25BE"; crateBtn.On = crate != ""; crateBtn.Invalidate(); }
+  void SetCrate(string id) { crate = id; NameCrate(); Off = 0; dirty = true; try { File.WriteAllText(Path.Combine(Program.Home, "crate.txt"), id); } catch { } }
+  void PickCrate() { ThreadPool.QueueUserWorkItem(delegate { string s = "{}"; try { s = Get("/crates"); } catch { } Ui(delegate { var m = new ContextMenuStrip(); m.Items.Add("All my music", null, delegate { SetCrate(""); }); m.Items.Add(new ToolStripSeparator()); int n = 0; var subs = new Dictionary<string, ToolStripMenuItem>(); object o;
+        try { var d = (IDictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = 9999999 }.DeserializeObject(s); if (d.TryGetValue("crates", out o)) foreach (object x in (IEnumerable)o) { var c = (IDictionary<string, object>)x; n++; string id = Str(c, "id"), g = Str(c, "group"); int all = Int(c, "n"), own = Int(c, "own");
+            var it = new ToolStripMenuItem((Str(c, "name") + "   (" + (own == all ? all + "" : "you own " + own + " of " + all) + ")").Replace("&", "&&"), null, delegate { SetCrate(id); }) { Checked = id == crate };
+            if (g == "") m.Items.Add(it); else { ToolStripMenuItem h; if (!subs.TryGetValue(g, out h)) { h = new ToolStripMenuItem(g.Replace("&", "&&")); subs[g] = h; m.Items.Add(h); } h.DropDownItems.Add(it); } } } catch (Exception e) { Program.Log("Crates: " + e.Message); }
+        if (n == 0) m.Items.Add(new ToolStripMenuItem("No crates found yet. Make a list in Virtual DJ and it shows here") { Enabled = false }); m.Show(crateBtn, new Point(0, crateBtn.Height)); }); }); }
   void Send(string u) { ThreadPool.QueueUserWorkItem(delegate { try { Get(u); } catch { Ui(delegate { Flash("That didn't save, try again", Bad); }); } dirty = true; }); }
   void Act(string a, Song s) { Send("/" + a + "?k=" + Uri.EscapeDataString(s.K));
     if (a == "prep") { s.Star = !s.Star; Flash(s.Star ? "Added to your “Next Up - Shortlist” list" : "Taken off your shortlist", Gold); } else { L.Remove(s); Flash(a == "ban" ? "Won't suggest that again" : "Hidden for tonight", Soft); } Clamp(); }
   void Down(object o, MouseEventArgs e) { list.Focus(); int i = RowAt(e.Y); pressRow = -1; if (i < 0) return; Song s = L[i];
-    if (e.Button == MouseButtons.Right) { var m = new ContextMenuStrip(); m.Items.Add(s.Star ? "Take off shortlist" : "Add to shortlist", null, delegate { Act("prep", s); }); m.Items.Add("Copy name (paste into your DJ search)", null, delegate { try { Clipboard.SetText(s.A + " " + s.T); Flash("Copied. Paste it into your DJ software's search", Go); } catch { } });
+    if (e.Button == MouseButtons.Right) { var m = new ContextMenuStrip(); m.Items.Add("I'm playing this one (practice, or another player)", null, delegate { Off = 0; Send("/playing?k=" + Uri.EscapeDataString(s.K)); }); m.Items.Add(s.Star ? "Take off shortlist" : "Add to shortlist", null, delegate { Act("prep", s); }); m.Items.Add("Copy name (paste into your DJ search)", null, delegate { try { Clipboard.SetText(s.A + " " + s.T); Flash("Copied. Paste it into your DJ software's search", Go); } catch { } });
       if (s.File != "") m.Items.Add("Show file in folder", null, delegate { try { Process.Start("explorer.exe", "/select,\"" + s.File + "\""); } catch { } }); m.Items.Add("Hide for tonight", null, delegate { Act("skip", s); }); m.Items.Add("Never suggest again", null, delegate { Act("ban", s); }); m.Show(list, e.Location); return; }
     int bw = Z(24), rx = list.ClientSize.Width - Z(6) - 2 * bw; if (e.X >= rx + bw) { Act("skip", s); return; } if (e.X >= rx) { Act("prep", s); return; }
     press = e.Location; pressRow = i; }
   void Move_(object o, MouseEventArgs e) { int i = RowAt(e.Y); if (i != hover) { hover = i; tip.SetToolTip(list, i >= 0 ? L[i].T + " - " + L[i].A + (L[i].Why != "" ? "\n" + L[i].Why : "") : ""); list.Invalidate(); }
     if (e.Button != MouseButtons.Left || pressRow < 0 || pressRow >= L.Count) return; Size d = SystemInformation.DragSize; if (Math.Abs(e.X - press.X) < d.Width && Math.Abs(e.Y - press.Y) < d.Height) return;
     Song s = L[pressRow]; pressRow = -1;
-    if (s.File == "") { Flash("Streaming song: right-click, Copy name, then search it", Gold); return; } if (!File.Exists(s.File)) { Flash("Can't find that file. Is your music drive plugged in?", Bad); return; }
+    if (s.File == "") { Flash("Online song: press the star, then drag it from \u201CNext Up - Shortlist\u201D in Virtual DJ", Gold); return; } if (!File.Exists(s.File)) { Flash("Can't find that file. Is your music drive plugged in?", Bad); return; }
     var data = new DataObject(); data.SetData(DataFormats.FileDrop, new[] { s.File }); var r = list.DoDragDrop(data, DragDropEffects.Copy | DragDropEffects.Link | DragDropEffects.Move & 0); if (r != DragDropEffects.None) Flash("Sent: " + s.T, Go); }
   void Up_(object o, MouseEventArgs e) { if (pressRow >= 0 && pressRow < L.Count) Flash("Drag it onto a deck to load it", Soft); pressRow = -1; }
   void LoadCfg() { try { string[] v = File.ReadAllText(Cfg).Split(new[] { ',' }); var r = new Rectangle(int.Parse(v[0]), int.Parse(v[1]), int.Parse(v[2]), int.Parse(v[3])); foreach (Screen s in Screen.AllScreens) if (s.WorkingArea.IntersectsWith(new Rectangle(r.X + 20, r.Y, 60, 20))) { Bounds = r; break; } wantTop = v[4] == "1"; } catch { } }

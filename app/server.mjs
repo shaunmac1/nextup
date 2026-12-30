@@ -21,7 +21,7 @@ const DEMO = process.argv.includes('--demo');
 const DATA = process.env.NEXTUP_DATA || path.join(HOME, 'Documents', 'Next Up'); fs.mkdirSync(DATA, { recursive: true });
 // first run of the Mac app: bring over lists saved by older versions in Documents
 if (process.env.NEXTUP_MOVE_FROM) for (const n of ['never.json', 'prepare.json', 'requests.json', 'rated.json']) try { if (!fs.existsSync(path.join(DATA, n))) fs.copyFileSync(path.join(process.env.NEXTUP_MOVE_FROM, n), path.join(DATA, n)); } catch {}
-const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.4.6 ${process.platform} ${new Date().toString()}\n`); } catch {}
+const LOG = path.join(DATA, 'next-up-log.txt'); try { fs.writeFileSync(LOG, `Next Up 1.5.0 ${process.platform} ${new Date().toString()}\n`); } catch {}
 { const o = console.log; console.log = (...x) => { try { o(...x); } catch {} try { fs.appendFileSync(LOG, x.join(' ') + '\n'); } catch {} }; }
 process.on('uncaughtException', e => { console.log('Problem: ' + (e && e.stack || e)); });
 const find = () => detect({ demo: DEMO ? path.join(HERE, 'demo') : null, helper: path.join(HERE, 'rekordbox-helper.py') });
@@ -38,6 +38,10 @@ const norm = x => String(x || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLo
   .replace(/\(.*?\)|\[.*?\]/g, '').replace(/\b(feat|ft|featuring)\b.*$/, '').replace(/&/g, 'and')
   .replace(/[^a-z0-9 ]/g, '').trim().replace(/^the /, '').replace(/\s+/g, ' ').trim();
 const keyOf = (a, t) => (norm(a).split(' ')[0] || '') + '|' + norm(String(t).replace(/'/g, '')).replace(/ /g, '');
+// A second opinion on the key: what the file's own tag says, or a key written in its name ("Tuya 7A 132"). Only a real clash is worth a warning.
+const nameKey = x => { const m = /(?:^|[\s_(\[-])(1[0-2]|0?[1-9])([AB])(?=$|[\s_)\].-])/.exec(String(x || '')); return m ? +m[1] + m[2] : null; };
+const secondKey = r => (r.tag && toCam(r.tag)) || nameKey(String(r.p || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,5}$/i, '')) || nameKey(r.t);
+const keyDoubt = v => v && v.cam && v.tag && camOk(v.cam, v.tag) === 0 ? v.tag : '';
 const REMIXY = /remix|edit|mix\b|bootleg|rework|mashup|acapella|instrumental|intro|extended|dub|vip/i;
 
 // ---------- library (all your DJ programs together) ----------
@@ -52,16 +56,54 @@ function loadLibrary() {
     if (ext && r.local !== false && NOTMUSIC.test(ext)) continue;   // documents and pictures aren't songs
     if (/^vdjcache$/i.test(ext || '')) r.local = false;   // a saved copy of a streaming song
     const k = keyOf(r.a, r.t);
-    const s = { k, a: r.a, t: r.t, bpm: r.bpm || null, cam: r.cam ? toCam(r.cam) : null, p: r.p || '', local: r.local !== false, remix: REMIXY.test(r.t + ' ' + String(r.p || '').split(/[\\/]/).pop()), genre: r.genre || '', plays: r.plays || 0, len: r.len || 0 };
-    const v = { p: s.p, t: s.t, bpm: s.bpm, cam: s.cam, local: s.local };
+    const s = { k, a: r.a, t: r.t, bpm: r.bpm || null, cam: r.cam ? toCam(r.cam) : null, tag: secondKey(r), p: r.p || '', local: r.local !== false, remix: REMIXY.test(r.t + ' ' + String(r.p || '').split(/[\\/]/).pop()), genre: r.genre || '', plays: r.plays || 0, len: r.len || 0 };
+    const v = { p: s.p, t: s.t, bpm: s.bpm, cam: s.cam, tag: s.tag, len: s.len, local: s.local };
     const old = songs.get(k);   // keep one entry per song: prefer the original, local file, analysed
-    if (!old || (old.remix && !s.remix) || (!old.local && s.local) || (!old.bpm && s.bpm)) { if (old) { s.plays += old.plays; s.bpm ||= old.bpm; s.cam ||= old.cam; } songs.set(k, s); }
+    if (!old || (old.remix && !s.remix) || (!old.local && s.local) || (!old.bpm && s.bpm)) { if (old) { s.plays += old.plays; s.bpm ||= old.bpm; if (!s.cam) { s.cam = old.cam; s.tag = old.tag; } } songs.set(k, s); }
     if (s.local && s.p) { const l = ALT.get(k); if (!l) ALT.set(k, [v]); else if (l.length < 12 && !l.some(o => o.p === s.p)) (s.remix ? l.push(v) : l.unshift(v)); }
-    if (old && songs.get(k) === s) {} else if (old) { old.plays += s.plays; old.bpm ||= s.bpm; old.cam ||= s.cam; }
+    if (old && songs.get(k) === s) {} else if (old) { old.plays += s.plays; old.bpm ||= s.bpm; if (!old.cam) { old.cam = s.cam; old.tag = s.tag; } }
   }
   LIB = [...songs.values()]; byKey = new Map(LIB.map(s => [s.k, s]));
   console.log(`Library: ${LIB.length} songs (${LIB.filter(s => s.bpm).length} with BPM, ${LIB.filter(s => s.cam).length} with key)`);
 }
+
+// ---------- crates: every list you keep in Virtual DJ, plus playlists in your Music folder ----------
+// Songs you don't own (SoundCloud and other streaming) come along too, but only show when you pick the crate they're in.
+let CRATES = [], CSONG = new Map(), cratesSig = '';
+const deX = s => String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
+const ONLINE = p => /^(netsearch|td|bp|sc|https?):/i.test(p);
+function crateFiles() {
+  const out = [], walk = (dir, root, deep, ok, left = { n: 6000 }) => { let l = []; try { l = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of l) { if (e.name.startsWith('.') || out.length >= 3000 || left.n-- <= 0) continue; const p = path.join(dir, e.name); if (e.isDirectory()) { if (deep > 0) walk(p, root, deep - 1, ok, left); } else if (ok.test(e.name) && !/^Next Up - /.test(e.name)) out.push([p, root]); } };
+  if (VDJ) { walk(path.join(VDJ, 'MyLists'), path.join(VDJ, 'MyLists'), 4, /\.(vdjfolder|m3u8?)$/i); walk(path.join(VDJ, 'Playlists'), path.join(VDJ, 'Playlists'), 4, /\.m3u8?$/i); walk(path.join(VDJ, 'Folders'), path.join(VDJ, 'Folders'), 4, /\.vdjfolder$/i); }
+  if (!DEMO) { const M = process.env.NEXTUP_MUSIC || path.join(HOME, 'Music'); walk(M, M, 5, /\.m3u8?$/i); }
+  return out;
+}
+function readCrate(f) {
+  const txt = fs.readFileSync(f, 'utf8').replace(/^\ufeff/, ''), out = [];
+  if (/\.vdjfolder$/i.test(f)) { for (const m of txt.matchAll(/<song\b[^>]*>/gi)) { const g = n => deX((m[0].match(new RegExp('\\s' + n + '="([^"]*)"', 'i')) || [])[1]); out.push({ p: g('path'), a: g('artist'), t: g('title'), bpm: parseFloat(g('bpm')) || null, cam: g('key') }); } return out; }
+  let a = '', t = '';
+  for (const raw of txt.split(/\r?\n/)) { const l = raw.trim(); if (!l) continue;
+    if (/^#EXTVDJ:/i.test(l)) { a = deX((l.match(/<artist>(.*?)<\/artist>/i) || [])[1]); t = deX((l.match(/<title>(.*?)<\/title>/i) || [])[1]); continue; }
+    if (/^#EXTINF:/i.test(l) && !t) { const x = l.replace(/^#EXTINF:[^,]*,/i, ''), i = x.indexOf(' - '); if (i > 0) { a = x.slice(0, i).trim(); t = x.slice(i + 3).trim(); } continue; }
+    if (l[0] === '#') continue;
+    out.push({ p: ONLINE(l) ? l : path.resolve(path.dirname(f), l), a, t }); a = t = ''; }
+  return out;
+}
+function loadCrates(force) {
+  const files = crateFiles(), sig = files.map(([f]) => { try { return f + fs.statSync(f).mtimeMs; } catch { return f; } }).join('|') + LIB.length; if (!force && sig === cratesSig) return; cratesSig = sig;
+  const byPath = new Map(); for (const [k, l] of ALT) for (const v of l) byPath.set(v.p.normalize('NFC'), k); for (const s of LIB) if (s.p) byPath.set(s.p.normalize('NFC'), s.k);
+  const C = [], N = new Map(), names = new Set();
+  for (const [f, root] of files) { let rows = []; try { rows = readCrate(f); } catch (e) { console.log('Crate ' + f + ': ' + e.message); continue; }
+    const keys = []; for (const r of rows) { let k = byPath.get(String(r.p || '').normalize('NFC')); if (!k) { let { a, t } = r; if (!t && r.p && !ONLINE(r.p)) { const b = r.p.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), i = b.indexOf(' - '); a = i > 0 ? b.slice(0, i) : ''; t = i > 0 ? b.slice(i + 3) : b; } if (!t) continue; k = keyOf(a, t);
+        if (!byKey.has(k) && !N.has(k)) N.set(k, { k, a: a || '', t, bpm: r.bpm || null, cam: toCam(r.cam), tag: null, p: r.p || '', local: false, remix: false, genre: '', plays: 0, len: 0, crateOnly: true }); }
+      if (!keys.includes(k)) keys.push(k); }
+    if (!keys.length) continue; const rel = path.relative(root, f).replace(/\.[^.]+$/, '').split(/[\\/]/), name = rel.pop(), group = rel.join(' › '); const id = group + '/' + name; if (names.has(id)) continue; names.add(id);
+    C.push({ id, name, group, keys, n: keys.length, own: keys.filter(k => (byKey.get(k) || {}).local).length }); }
+  C.sort((x, y) => x.group.localeCompare(y.group, 'en', { numeric: true }) || x.name.localeCompare(y.name, 'en', { numeric: true })); CRATES = C; CSONG = N;
+  console.log(`Crates: ${C.length} lists, ${N.size} songs in them you don't own`);
+}
+const anySong = k => byKey.get(k) || CSONG.get(k);
 
 // ---------- history: plays, last played, your own transitions ----------
 const MANUAL_F = path.join(DATA, 'playing-now.json');
@@ -118,7 +160,7 @@ const daysAgo = k => { const h = HISTORY.get(k); return h && h.last ? (Date.now(
 function where(s) {
   if (s.local) { const rel = s.p.startsWith(HOME) ? s.p.slice(HOME.length + 1) : s.p; const parts = rel.split(/[\\/]/); const file = parts.pop();
     return { kind: 'folder', label: parts.slice(-3).join(' › ') || 'Music', file }; }
-  const svc = /^netsearch:\/\/sc/i.test(s.p) ? 'SoundCloud' : /^netsearch:\/\/td/i.test(s.p) ? 'TIDAL' : /^netsearch:\/\/bp/i.test(s.p) ? 'Beatport' : 'Streaming';
+  const svc = /^netsearch:\/\/sc/i.test(s.p) ? 'SoundCloud' : /^netsearch:\/\/td/i.test(s.p) ? 'TIDAL' : /^netsearch:\/\/bp/i.test(s.p) ? 'Beatport' : ONLINE(s.p) ? 'Streaming' : ''; if (!svc) return { kind: 'gone', label: 'Not on this computer' };
   return { kind: 'sc', label: svc + ' (online)' };
 }
 
@@ -127,11 +169,11 @@ const F = n => path.join(DATA, n); const rd = (n, d) => { try { return JSON.pars
 let BANS = new Set(rd('never.json', [])), PREP = rd('prepare.json', []), MUST = rd('requests.json', []), RATED = rd('rated.json', {}); const SKIP = new Set();
 const X = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const vdjList = () => { if (!VDJ || !fs.existsSync(path.join(VDJ, 'MyLists'))) return;
-  const rows = PREP.map(k => byKey.get(k)).filter(s => s && s.p).map((s, i) => `\t<song path="${X(s.p)}"${s.bpm ? ` bpm="${s.bpm}"` : ''} artist="${X(s.a)}" title="${X(s.t)}" idx="${i}" />`);
+  const rows = PREP.map(anySong).filter(s => s && s.p).map((s, i) => `\t<song path="${X(s.p)}"${s.bpm ? ` bpm="${s.bpm}"` : ''} artist="${X(s.a)}" title="${X(s.t)}" idx="${i}" />`);
   fs.writeFileSync(path.join(VDJ, 'MyLists', 'Next Up - Shortlist.vdjfolder'), `<?xml version="1.0" encoding="UTF-8"?>\n<VirtualFolder noDuplicates="no">\n${rows.join('\n')}\n</VirtualFolder>\n`); };
 const save = () => { try { save_(); } catch (e) { console.log('Could not save: ' + e.message); } try { vdjList(); } catch (e) { console.log('Virtual DJ list: ' + e.message); } };
 const save_ = () => { fs.writeFileSync(F('rated.json'), JSON.stringify(RATED)); fs.writeFileSync(F('never.json'), JSON.stringify([...BANS])); fs.writeFileSync(F('prepare.json'), JSON.stringify(PREP)); fs.writeFileSync(F('requests.json'), JSON.stringify(MUST));
-  const lines = ['#EXTM3U']; for (const k of PREP) { const s = byKey.get(k); if (s) lines.push(`#EXTVDJ:<artist>${s.a}</artist><title>${s.t}</title>`, s.p); }
+  const lines = ['#EXTM3U']; for (const k of PREP) { const s = anySong(k); if (s) lines.push(`#EXTVDJ:<artist>${s.a}</artist><title>${s.t}</title>`, s.p); }
   const m3u = lines.join('\n') + '\n'; try { fs.writeFileSync(path.join(DATA, 'Next Up - Shortlist.m3u'), m3u); } catch {}
   if (VDJ) try { fs.mkdirSync(path.join(VDJ, 'Playlists'), { recursive: true }); fs.writeFileSync(path.join(VDJ, 'Playlists/Next Up - Shortlist.m3u'), m3u); } catch {} };
 const flat = x => String(x).toLowerCase().replace(/[^a-z0-9 ]/g, '');
@@ -140,25 +182,27 @@ const findSong = q => { const w = flat(q).split(/\s+/).filter(Boolean); return w
 // ---------- the suggestions ----------
 // You often own a song several times (original, intro edit, remix) at different speeds. These keep the BPM, key and file all from the SAME version.
 const exact = t => String(t).toLowerCase().replace(/[^a-z0-9]/g, '');
-const asVersion = (s, v) => v.bpm && (v.bpm !== s.bpm || v.p !== s.p) ? { ...s, t: v.t, bpm: v.bpm, cam: v.cam, p: v.p } : s;
+const asVersion = (s, v) => v.bpm && (v.bpm !== s.bpm || v.p !== s.p) ? { ...s, t: v.t, bpm: v.bpm, cam: v.cam, tag: v.tag, p: v.p } : s;
 const closest = (s, bpm) => { const l = (ALT.get(s.k) || []).filter(v => v.bpm); if (!bpm || l.length < 2) return s; let b = l.find(v => v.p === s.p) || l[0]; for (const v of l) if (bpmD(bpm, v.bpm) < bpmD(bpm, b.bpm) - .005) b = v; return asVersion(s, b); };
 const LONGMIX = s => s.len > 600 || /^(mastermix|dmc|various artists?)$/i.test(s.a.trim()) || /\b(mega ?mix|hit ?mix|mini ?mix|monster ?jam|dj set|grandmaster|in the mix|remixes (&|and) productions)\b/i.test(s.t);
 const XMAS = s => /christmas|\bx-?mas\b|santa\b(?!na)|sleigh|jingle bell|rudolph|mistletoe|let it snow|winter wonderland|feliz navidad|snowman|fairytale of new york|driving home for/i.test(s.t) || /christmas|xmas/i.test(s.genre);
 const xmasTime = () => { const d = new Date(), m = d.getMonth() + 1, n = d.getDate(); return m === 12 ? n <= 26 : m === 11 && n >= 15; };
-function asSong(a, t, x = {}) { const k = keyOf(a, t), own = byKey.get(k); if (own) { const e = exact(t), v = (ALT.get(k) || []).find(o => exact(o.t) === e); return v ? asVersion(own, v) : own; } return { k, a, t, bpm: x.bpm || null, cam: x.cam ? toCam(x.cam) : null, genre: '', p: '', local: false, plays: 0, unknown: !x.bpm }; }
+function asSong(a, t, x = {}) { const k = keyOf(a, t), own = anySong(k); if (own) { const e = exact(t), v = (ALT.get(k) || []).find(o => exact(o.t) === e); return v ? asVersion(own, v) : own; } return { k, a, t, bpm: x.bpm || null, cam: x.cam ? toCam(x.cam) : null, genre: '', p: '', local: false, plays: 0, unknown: !x.bpm }; }
 function state(o = {}) {
   const dir = o.dir || 'keep', n = o.n || 8, tab = o.tab || 'proven', range = o.range || 9, q = (o.q || '').toLowerCase().trim(), clean = !!o.clean;
   if (Date.now() - histAt > 60000) loadHistory();
   const { date, plays } = tonight();
   const today = ymdL();
   const live = DEMO || ANY || date === today || date === nightOf();
+  if ((!plays.length || !live) && o.crate && !q) { const c = CRATES.find(c => c.id === o.crate); if (c) return { live, dir, sources: SOURCES.map(s => s.name), now: null, played: 0, next: [], counts: {}, reqs: [], preps: [], crate: c.name, found: c.keys.map(anySong).filter(s => s && !BANS.has(s.k)).map(s => ({ k: s.k, a: s.a, t: s.t, bpm: s.bpm, cam: s.cam, keyq: keyDoubt(s), prep: PREP.includes(s.k), p: s.p, why: where(s).label })) }; }
   if (!plays.length || !live) return { live, dir, sources: SOURCES.map(s => s.name), now: null, played: 0, next: [], counts: {}, reqs: [], preps: [],
     found: q ? LIB.filter(s => (s.a + ' ' + s.t).toLowerCase().includes(q)).sort((a, b) => b.plays - a.plays).slice(0, 30).map(s => ({ k: s.k, a: s.a, t: s.t, bpm: s.bpm, cam: s.cam })) : [] };
+  const crateOf = o.crate ? CRATES.find(c => c.id === o.crate) : null, inCrate = crateOf ? crateOf.keys.map(anySong).filter(Boolean) : null;
   const last = plays[plays.length - 1], prevP = plays[plays.length - 2];
   const now = asSong(last.a, last.t, last), played = new Set(plays.map(p => keyOf(p.a, p.t)));
   const ownRow = OWN.get(now.k) || new Map(), mashRow = MASH.get(now.k) || new Map();
   const topPlays = LIB.reduce((m, s) => Math.max(m, s.plays + (HISTORY.get(s.k)?.n || 0)), 1);
-  let pool = LIB.filter(s => s.k !== now.k && !played.has(s.k) && !SKIP.has(s.k) && !BANS.has(s.k) && !(now.a && norm(s.a) === norm(now.a)));
+  let pool = (inCrate || LIB).filter(s => s.k !== now.k && !played.has(s.k) && !SKIP.has(s.k) && !BANS.has(s.k) && !(now.a && norm(s.a) === norm(now.a)));
   // the same song under another name ("Spice Girls - Wannabe (Official Video)") isn't a next track
   const heard = plays.slice(-40).map(p => [norm(String(p.t).split(' - ').pop()).replace(/ /g, ''), norm(p.a).split(' ')[0]]).filter(([t]) => t.length >= 4);
   if (q) { const w = flat(q).split(/\s+/).filter(Boolean); pool = LIB.filter(s => s.k !== now.k && w.every(x => flat(s.a + ' ' + s.t).includes(x))); }   // searching looks through everything you own, any speed
@@ -195,7 +239,7 @@ function state(o = {}) {
   const uniq = x => { const b = (q ? norm(x.s.a) : '') + baseT(x.s.t); if (seenT.has(b)) return false; seenT.add(b); return true; };
   let list = scored.filter(x => tab === 'discover' ? x.pop <= 1 : (x.pop >= 2 || x.oc || x.req)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n);
   if (list.length < n) list = list.concat(scored.filter(x => !list.includes(x)).sort((a, b) => b.sc - a.sc).filter(uniq).slice(0, n - list.length));   // new library: top up with the best of the rest
-  const out = list.map(x => ({ k: x.s.k, a: x.s.a, t: x.s.t, bpm: x.s.bpm, cam: x.s.cam, dbpm: signedBpm(now.bpm, x.s.bpm), key: keyText(now.cam, x.s.cam), compat: camOk(now.cam, x.s.cam),
+  const out = list.map(x => ({ online: !x.s.local, keyq: keyDoubt(x.s), k: x.s.k, a: x.s.a, t: x.s.t, bpm: x.s.bpm, cam: x.s.cam, dbpm: signedBpm(now.bpm, x.s.bpm), key: keyText(now.cam, x.s.cam), compat: camOk(now.cam, x.s.cam),
     hist: playedLine(x.s.k), own: x.oc, mash: x.mc, req: MUST.includes(x.s.k), prep: PREP.includes(x.s.k), ex: '', why: x.why.join(' · ') || 'fits the mix', where: where(x.s), p: x.s.p }));
   // Requests: does it mix in now, or which one track gets you there?
   const fitsPair = (a, b) => camOk(a.cam, b.cam) !== 0 && (!a.bpm || !b.bpm || bpmD(a.bpm, b.bpm) * 100 <= Math.max(range, 6));
@@ -212,7 +256,7 @@ function state(o = {}) {
     counts: { proven: scored.filter(x => x.pop >= 2 || x.oc).length, discover: scored.filter(x => x.pop <= 1).length },
     reqs: MUST.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t, done: played.has(s.k), ...(played.has(s.k) ? {} : route(s)) })),
     set: plays.slice(-40).map(p => ({ a: p.a, t: p.t, time: p.time || '' })).reverse(),
-    preps: PREP.map(k => byKey.get(k)).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t })) };
+    preps: PREP.map(anySong).filter(Boolean).map(s => ({ k: s.k, a: s.a, t: s.t })) };
 }
 
 // ---------- web server ----------
@@ -223,28 +267,31 @@ const there = p => { const c = seen.get(p); if (c && Date.now() - c.at < 6e4) re
 const FILE = x => { const s = byKey.get(x.k); if (!s || !s.local) return ''; const vs = ALT.get(x.k) || [], same = vs.filter(v => !x.bpm || !v.bpm || Math.abs(v.bpm - x.bpm) < 1), all = [...new Set([...(x.p && same.some(v => v.p === x.p) ? [x.p] : []), ...same.map(v => v.p)])], any = [...all, ...vs.map(v => v.p)];
   return all.find(p => !VIDEO.test(p) && there(p)) || all.find(there) || any.find(there) || s.p; };   // an audio file loads quicker than a video
 // Leave out songs whose file has gone. If nothing can be found (music drive unplugged), show them all so the DJ knows why.
-const playable = (list, n) => { for (const x of list) { x.file = FILE(x); delete x.p; } const ok = list.filter(x => !x.file || there(x.file)); return (ok.some(x => x.file) || !list.some(x => x.file) ? ok : list).slice(0, n); };
+const versions = k => (ALT.get(k) || []).filter(v => there(v.p)).map(v => ({ file: v.p, t: v.t, bpm: v.bpm, cam: v.cam, keyq: keyDoubt(v), len: Math.round(v.len || 0), video: VIDEO.test(v.p) }));
+const playable = (list, n) => { for (const x of list) { x.file = FILE(x); delete x.p; x.vers = (ALT.get(x.k) || []).length; if (x.keyq) x.why += ` · KEY CHECK: your DJ software says ${x.cam}, the file says ${x.keyq}. Use your ears`; } const ok = list.filter(x => !x.file || there(x.file)); return (ok.some(x => x.file) || !list.some(x => x.file) ? ok : list).slice(0, n); };
 var LASTHIT = Date.now();
 function start(open) {
-found(); loadLibrary(); loadHistory(); loadMash();
+found(); loadLibrary(); loadHistory(); loadMash(); loadCrates(true);
 const TK = SOURCES.find(s => s.name === 'Traktor'); if (TK && !DEMO) { traktorBroadcast(TK); console.log('Traktor: turn on Broadcast (Preferences > Broadcasting, server 127.0.0.1 port 8000) for live tracks.'); }
 const RB = SOURCES.find(s => s.name === 'rekordbox'); if (RB) RB.libraryFromHelper().then(r => { if (r) { EXTRA_LIB = r; loadLibrary(); } });
-setInterval(() => { try { loadLibrary(); loadMash(); } catch {} }, 15 * 60e3);
+setInterval(() => { try { loadLibrary(); loadMash(); loadCrates(true); } catch {} }, 15 * 60e3);
 http.createServer((req, res) => {
   LASTHIT = Date.now();
   const U = new URL(req.url, 'http://x'), P = U.searchParams, k = P.get('k') || '';
   const mine = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '');
-  if (U.pathname === '/win' && mine) { try { const N = Math.min(30, +P.get('n') || 12), d = state({ n: N * 3, tab: P.get('tab'), range: 9, q: P.get('q'), clean: P.get('clean') === '1', dir: P.get('dir') || 'keep' });
-      d.next = playable(d.next || [], N); d.found = playable(d.found || [], 12);
-      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.4.6", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
+  if (U.pathname === '/win' && mine) { try { const N = Math.min(30, +P.get('n') || 12), d = state({ n: N * 3, tab: P.get('tab'), range: 9, q: P.get('q'), clean: P.get('clean') === '1', dir: P.get('dir') || 'keep', crate: P.get('crate') || '' });
+      d.next = playable(d.next || [], N); d.found = playable(d.found || [], P.get('crate') ? 500 : 12);
+      res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ version: "1.5.0", songs: LIB.length, ...d })); } catch (e) { console.log('win: ' + e.stack); res.writeHead(500); return res.end('{}'); } }
+  if (U.pathname === '/crates') { try { loadCrates(); } catch (e) { console.log('Crates: ' + e.message); } res.writeHead(mine ? 200 : 403, { 'content-type': 'application/json' }); return res.end(JSON.stringify(mine ? { crates: CRATES.map(({ id, name, group, n, own }) => ({ id, name, group, n, own })) } : {})); }
+  if (U.pathname === '/versions') { res.writeHead(mine ? 200 : 403, { 'content-type': 'application/json' }); return res.end(JSON.stringify(mine ? { versions: versions(k) } : {})); }   // file paths: this computer only
   const json = o => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
   if (U.pathname === '/api') { try { return json({ boot: BOOT, ...state({ n: Math.min(20, +P.get('n') || 8), tab: P.get('tab'), range: +P.get('range') || 9, q: P.get('q'), clean: P.get('clean') === '1', dir: ['up','down','keep'].includes(P.get('dir')) ? P.get('dir') : 'keep' }) }); } catch (e) { return json({ error: String(e) }); } }
   if (U.pathname === '/rate') { const { plays } = tonight(); if (plays.length > 1) { const a = plays[plays.length - 2], b = plays[plays.length - 1]; const key = keyOf(a.a, a.t) + '>' + keyOf(b.a, b.t); const v = +P.get('v'); if (v) RATED[key] = v; else delete RATED[key]; save(); } return json({ ok: true }); }
-  if (U.pathname === '/playing') { const s = byKey.get(k); if (s) { const d = nightOf(); if (MANUAL.date !== d) MANUAL = { date: d, plays: [] }; const t = new Date();
+  if (U.pathname === '/playing') { const s = anySong(k); if (s) { const d = nightOf(); if (MANUAL.date !== d) MANUAL = { date: d, plays: [] }; const t = new Date();
       MANUAL.plays.push({ time: `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`, a: s.a, t: s.t }); try { fs.writeFileSync(MANUAL_F, JSON.stringify(MANUAL)); } catch (e) { console.log('Could not save: ' + e.message); } histAt = 0; } return json({ ok: !!s }); }
   if (U.pathname === '/skip') { SKIP.add(k); return json({ ok: true }); }
   if (U.pathname === '/ban') { BANS.add(k); save(); return json({ ok: true }); }
-  if (U.pathname === '/prep' || U.pathname === '/must') { if (byKey.has(k)) { const L = U.pathname === '/prep' ? PREP : MUST; const i = L.indexOf(k); i >= 0 ? L.splice(i, 1) : L.push(k); save(); } return json({ ok: true }); }
+  if (U.pathname === '/prep' || U.pathname === '/must') { if (anySong(k)) { const L = U.pathname === '/prep' ? PREP : MUST; const i = L.indexOf(k); i >= 0 ? L.splice(i, 1) : L.push(k); save(); } return json({ ok: true }); }
   if (U.pathname === '/addreq') { const s = findSong(P.get('q') || ''); if (s && !MUST.includes(s.k)) { MUST.push(s.k); save(); } return json({ ok: !!s, name: s ? s.a + ' - ' + s.t : '' }); }
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(PAGE());
 }).on('error', e => { if (e.code === 'EADDRINUSE') openWindow(true); else throw e; }).listen(PORT, '0.0.0.0', () => {

@@ -70,7 +70,7 @@ export function vdj(opts = {}) {
           let a = attr(b, 'Tags', 'Author'), t = attr(b, 'Tags', 'Title'); if (!a || !t) [a, t] = fromFilename(p);
           if (!t || /\.vdjsample$/i.test(p)) continue;
           const raw = parseFloat(attr(b, 'Scan', 'Bpm')); const bpm = raw > 0 ? bpmOk(raw < 2 ? 60 / raw : raw) : null;
-          out.push({ a, t, p, bpm, cam: toCam(attr(b, 'Scan', 'Key') || attr(b, 'Tags', 'Key')), genre: attr(b, 'Tags', 'Genre'), plays: +attr(b, 'Infos', 'PlayCount') || 0, len: +attr(b, 'Infos', 'SongLength') || 0, local: !/^(netsearch|td|bp)/i.test(p) }); } }
+          out.push({ a, t, p, bpm, cam: toCam(attr(b, 'Scan', 'Key') || attr(b, 'Tags', 'Key')), tag: attr(b, 'Scan', 'Key') ? toCam(attr(b, 'Tags', 'Key')) : null, genre: attr(b, 'Tags', 'Genre'), plays: +attr(b, 'Infos', 'PlayCount') || 0, len: +attr(b, 'Infos', 'SongLength') || 0, local: !/^(netsearch|td|bp)/i.test(p) }); } }
       return out;
     },
     sessions() {
