@@ -1,0 +1,44 @@
+name: Try quick listen and crates (nothing is released)
+on: { push: { branches: [quick-listen] } }
+permissions: { contents: write }
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Test sound card and mouse
+        run: |
+          brew install --quiet blackhole-16ch cliclick
+          sudo killall coreaudiod || true
+          sleep 5
+      - name: Build
+        run: zsh app/build-mac.sh
+      - name: Test
+        run: |
+          mkdir -p app/results
+          set -o pipefail
+          bash app/test/mac-test.sh 2>&1 | tee app/results/mac.txt
+      - name: Keep the results
+        if: always()
+        run: |
+          mkdir r && cp -R app/results/. r/ && cd r && git init -q -b test-results && git add -A && git -c user.name=test -c user.email=test@users.noreply.github.com commit -qm results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build
+        shell: pwsh
+        run: |
+          npm i -g bun@1.5.0
+          ./app/windows-build.ps1 -Version 1.5.0
+      - name: Test
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ./app/windows-test.ps1 -Version 1.5.0
