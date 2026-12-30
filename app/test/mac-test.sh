@@ -24,4 +24,11 @@ curl -s "http://127.0.0.1:8797/crates"; echo
 kill %1 2>/dev/null; pkill -x NextUp; sleep 1; defaults delete net.stocktap.nextup phones; defaults write net.stocktap.nextup crate "Weddings/First Dance & More"
 env VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1 & sleep 8; screencapture -x "$R/4-crate-picked.png"
 ./ears "$C" 4 > e.txt & sleep .5; cliclick dd:$X,$Y w:1500; screencapture -x "$R/5-first-time.png"; cliclick du:$X,$Y kp:esc; sleep 4; ok $(quiet "$(cat e.txt)") "stays silent until you've picked your headphones" "$(cat e.txt)"
-ok $(pgrep -x NextUp >/dev/null && echo 1 || echo 0) "still running at the end"; pkill -x NextUp; echo "$F failed"; exit $F
+up(){ pgrep -x NextUp >/dev/null && echo 1 || echo 0; }
+ok $(up) "Escape in a menu doesn't shut the app"
+SX=$(python3 -c "print(int(${W[0]}+60))"); SY=$(python3 -c "print(int(${W[1]}+28+39))")
+cliclick c:$SX,$SY w:400 t:zed w:2500; screencapture -x "$R/6-search.png"; cliclick kp:esc w:800 kp:esc w:1500; ok $(up) "Escape in the search box doesn't shut the app"; screencapture -x "$R/7-after-escape.png"
+Y2=$(python3 -c "print($Y+42)"); X2=$(python3 -c "print(int(${W[0]}+60))"); cliclick rc:$X2,$Y2 w:1200; screencapture -x "$R/8-right-click-soundcloud.png"; cliclick t:"I'm playing" w:500 kp:return w:3000; screencapture -x "$R/9-practice.png"
+N=$(curl -s --noproxy '*' "http://127.0.0.1:8797/win?n=20&dir=keep&tab=proven&q=&crate="); echo "$N" | cut -c1-400; ok $(python3 -c "import json,sys;print(1 if 'Online' in str((json.loads(sys.argv[1]).get('now') or {}).get('t')) else 0)" "$N") "a SoundCloud song can be set as playing, to practise"
+curl -s --noproxy '*' "http://127.0.0.1:8797/crates"; echo
+ok $(up) "still running at the end"; pkill -x NextUp; echo "$F failed"; exit $F
