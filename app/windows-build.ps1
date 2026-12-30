@@ -8,5 +8,6 @@ function Build($src, $to) { & $csc /nologo /codepage:65001 /target:winexe /optim
 Build 'app\NextUp.cs' 'out\Next Up.exe'
 (Get-Content app/NextUp.cs -Raw -Encoding utf8).Replace($Version, '1.4.4') | Set-Content out/old.cs -Encoding utf8
 New-Item -ItemType Directory -Force out/older | Out-Null; Build 'out\old.cs' 'out\older\Next Up.exe'   # an older copy, for the test
-Copy-Item 'out/Next Up.exe', out/nextup-engine.exe, 'z/Next Up for Windows'; Copy-Item 'app/READ ME FIRST (Windows).txt' 'z/Next Up for Windows/READ ME FIRST.txt'
-Compress-Archive -Force 'z/Next Up for Windows' out/Next-Up-for-Windows.zip; Get-ChildItem out
+Copy-Item -Path 'out/Next Up.exe', out/nextup-engine.exe -Destination 'z/Next Up for Windows'; Copy-Item 'app/READ ME FIRST (Windows).txt' 'z/Next Up for Windows/READ ME FIRST.txt'
+Compress-Archive -Force 'z/Next Up for Windows' out/Next-Up-for-Windows.zip; $in = @(Get-ChildItem 'z/Next Up for Windows' -File); if ($in.Count -ne 3 -or (Get-Item out/Next-Up-for-Windows.zip).Length -lt 40MB) { throw 'the zip is missing something' }
+Get-ChildItem out
