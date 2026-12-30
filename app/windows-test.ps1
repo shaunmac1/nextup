@@ -23,7 +23,7 @@ $new = "$home2\app-$Version\Next Up.exe"; Check 'the new one takes over' (WaitFo
 $h = [IntPtr]::Zero; for ($i = 0; $i -lt 40 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 500; $h = [U]::FindWindow('#32770', 'Next Up') }
 Check 'it asks before moving anything' ($h -ne [IntPtr]::Zero); Check 'nothing has moved yet' ((Get-ChildItem $dl).Count -eq 6) (Get-ChildItem $dl | Out-String)
 [void][U]::PostMessage($h, 0x111, [IntPtr]6, [IntPtr]::Zero); Start-Sleep 12
-$left = (Get-ChildItem $dl | ForEach-Object Name | Sort-Object) -join ' | '; Check 'only the old copies went' ($left -eq 'Next Up for Windows (2) | Next up for windows - my notes.txt') $left
+$left = @(Get-ChildItem $dl | ForEach-Object Name); Check 'only the old copies went' ($left.Count -eq 2 -and $left -contains 'Next Up for Windows (2)' -and $left -contains 'Next up for windows - my notes.txt') ($left -join ' | ')
 Check 'a folder with their own music in is left alone' (Test-Path "$dl/Next Up for Windows (2)/my wedding set.mp3")
 $bin = (New-Object -ComObject Shell.Application).NameSpace(10).Items().Count; Check 'they are in the Recycle Bin' ($bin -ge 4) "in bin: $bin"
 Check 'still running afterwards' ((Running) -eq $new) (Running)
