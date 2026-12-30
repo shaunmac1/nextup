@@ -119,10 +119,9 @@ class Item: NSMenuItem { let f: () -> Void; init(_ t: String, _ f: @escaping () 
 
 class Root: NSView { var lay: () -> Void = {}; override func resizeSubviews(withOldSize o: NSSize) { lay() }; override func draw(_ r: NSRect) { bg.setFill(); r.fill() } }
 
-// Escape normally shuts this kind of window, which would close Next Up mid-set. Here it only clears the search
-final class Win: NSPanel { var esc = {}; override func cancelOperation(_ s: Any?) { esc() }
-    override func close() { if ProcessInfo.processInfo.environment["NEXTUP_WHY"] != nil { print("CLOSING\n" + Thread.callStackSymbols.joined(separator: "\n")); fflush(stdout) }; super.close() } }
-class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
+// Escape normally shuts this kind of window. Here it only clears the search
+final class Win: NSPanel { var esc = {}; override func cancelOperation(_ s: Any?) { esc() } }
+class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate, NSWindowDelegate {
     var win: Win!, root = Root(), engine: Process?, list = List(), scroll = NSScrollView(), now = NSTextField(labelWithString: "Starting…"), foot = NSTextField(labelWithString: HINT), q = NSTextField()
     var dir = "keep", hidden = false, last = "", fails = 0, busy = false, again = false, flash = Date.distantPast, dirs: [(Flat, String)] = [], gems: Flat!, pin: Flat!
     let ear = Listen(); var armed = 0, crate = UserDefaults.standard.string(forKey: "crate") ?? "", crateBtn: Flat!
@@ -136,7 +135,7 @@ class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
         pin = Flat("On top", "Stay in front of your DJ software"); let on = UserDefaults.standard.object(forKey: "top") as? Bool ?? true; pin.on = on; win.level = on ? .floating : .normal; win.isFloatingPanel = on
         pin.act = { self.pin.on.toggle(); self.win.isFloatingPanel = self.pin.on; self.win.level = self.pin.on ? .floating : .normal; UserDefaults.standard.set(self.pin.on, forKey: "top") }
         for l in [now, foot] { l.textColor = soft; l.lineBreakMode = .byTruncatingTail; root.addSubview(l) }; now.font = .systemFont(ofSize: 12, weight: .medium); foot.font = .systemFont(ofSize: 10); foot.alignment = .center
-        win.esc = { self.win.makeFirstResponder(nil); if !self.q.stringValue.isEmpty { self.q.stringValue = ""; self.top(); self.tick() } }
+        win.delegate = self; win.esc = { self.win.makeFirstResponder(nil); if !self.q.stringValue.isEmpty { self.q.stringValue = ""; self.top(); self.tick() } }
         q.placeholderString = "Search your library"; q.font = .systemFont(ofSize: 11.5); q.delegate = self; q.focusRingType = .none
         list.act = act; list.say = say; list.listen = { i, down in down ? self.hear(i) : self.hush() }; list.more = extras; scroll.documentView = list; scroll.drawsBackground = true; scroll.backgroundColor = bg; scroll.hasVerticalScroller = true; scroll.scrollerStyle = .overlay; scroll.autohidesScrollers = true
         crateBtn = Flat("", "Pick one of your crates, or use all your music"); crateBtn.act = pickCrate; nameCrate(); [q, gems, pin, scroll, crateBtn].forEach { root.addSubview($0!) }
@@ -197,7 +196,9 @@ class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
         list.songs = rows.map { o in var g = Song(); g.k = str(o, "k"); g.a = str(o, "a"); g.t = str(o, "t"); g.cam = str(o, "cam"); g.why = str(o, "why"); g.file = str(o, "file"); g.keyq = str(o, "keyq"); g.vers = (o["vers"] as? NSNumber)?.intValue ?? 0; g.bpm = (o["bpm"] as? NSNumber)?.intValue ?? 0; g.star = o["prep"] as? Bool ?? false; g.req = o["req"] as? Bool ?? false
             if n != nil { g.fit = (o["compat"] as? NSNumber)?.intValue ?? -1; if let b = o["dbpm"] as? NSNumber { g.d = (b.intValue > 0 ? "+" : "") + "\(b.intValue)" } }; return g }
         if let n = n { now.stringValue = "Now: " + str(n, "t") + "  " + str(n, "bpm") + "  " + str(n, "cam"); now.toolTip = str(n, "t") + " - " + str(n, "a"); now.textColor = go } else { now.stringValue = !crate.isEmpty && !rows.isEmpty ? "\(rows.count) songs in this crate. Play one to start" : str(j, "songs") + " songs found. Play a track to start"; now.textColor = soft } }
-    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { true }
+    // Must be false: macOS doesn't count this window, so any menu closing looked like the last window going, and it quit mid-set
+    func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
+    func windowShouldClose(_ w: NSWindow) -> Bool { NSApp.terminate(nil); return false }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows f: Bool) -> Bool { win.deminiaturize(nil); win.orderFrontRegardless(); return true }
     func applicationWillTerminate(_ n: Notification) { engine?.terminate() }
 }
