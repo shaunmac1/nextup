@@ -1,0 +1,31 @@
+name: Windows build, test and release
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Version, e.g. 1.4.6", required: true }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build
+        shell: pwsh
+        run: |
+          npm i -g bun@1.5.0
+          ./app/windows-build.ps1 -Version "${{ inputs.version }}"
+      - name: Test on real Windows
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ./app/windows-test.ps1 -Version "${{ inputs.version }}"
+      - name: Release
+        shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = "v${{ inputs.version }}"
+          gh release download --pattern Next-Up-for-Mac.zip --dir out
+          gh release create $v out/Next-Up-for-Windows.zip out/Next-Up-for-Mac.zip --title "Next Up ${{ inputs.version }}" --notes-file app/release-notes.md --latest --target $env:GITHUB_SHA
+          if ($LASTEXITCODE) { exit 1 }
