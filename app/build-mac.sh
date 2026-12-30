@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds Next Up for Mac (Apple Silicon + Intel)
 set -e; cd "$(dirname "$0")"; V=1.5.0
-[ -x node_modules/.bin/bun ] || npm i --no-save --silent bun@1.5.0
+[ -x node_modules/.bin/bun ] || npm i --no-save --silent --prefix . bun@1.5.0
 A="Next Up.app/Contents"; mkdir -p out "$A/MacOS" "$A/Resources" ic.iconset
 [ -f out/eng-x64 -a out/eng-x64 -nt server.mjs ] || for a in arm64 x64; do node_modules/.bin/bun build --compile --minify --target=bun-darwin-$a server.mjs --outfile out/eng-$a >/dev/null; done
 lipo -create out/eng-arm64 out/eng-x64 -output "$A/MacOS/nextup-engine"
