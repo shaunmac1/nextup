@@ -120,7 +120,8 @@ class Item: NSMenuItem { let f: () -> Void; init(_ t: String, _ f: @escaping () 
 class Root: NSView { var lay: () -> Void = {}; override func resizeSubviews(withOldSize o: NSSize) { lay() }; override func draw(_ r: NSRect) { bg.setFill(); r.fill() } }
 
 // Escape normally shuts this kind of window, which would close Next Up mid-set. Here it only clears the search
-final class Win: NSPanel { var esc = {}; override func cancelOperation(_ s: Any?) { esc() } }
+final class Win: NSPanel { var esc = {}; override func cancelOperation(_ s: Any?) { esc() }
+    override func close() { if ProcessInfo.processInfo.environment["NEXTUP_WHY"] != nil { print("CLOSING\n" + Thread.callStackSymbols.joined(separator: "\n")); fflush(stdout) }; super.close() } }
 class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
     var win: Win!, root = Root(), engine: Process?, list = List(), scroll = NSScrollView(), now = NSTextField(labelWithString: "Starting…"), foot = NSTextField(labelWithString: HINT), q = NSTextField()
     var dir = "keep", hidden = false, last = "", fails = 0, busy = false, again = false, flash = Date.distantPast, dirs: [(Flat, String)] = [], gems: Flat!, pin: Flat!
