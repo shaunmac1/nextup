@@ -1,0 +1,31 @@
+BlackHole16ch_UID	16	BlackHole 16ch
+NullAudioDevice_UID	2	Null Audio Device
+card: BlackHole16ch_UID
+  pair 1: EARS 0.000 0.000 0.040 0.040 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 playing from 0.0
+PASS  sound only comes out of outputs 3 and 4
+  pair 0: EARS 0.040 0.040 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 playing from 0.0
+PASS  sound only comes out of outputs 1 and 2
+  pair 5: EARS 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.040 0.040 0.000 0.000 0.000 0.000 playing from 0.0
+PASS  sound only comes out of outputs 11 and 12
+PASS  finds the loud part (it starts at 30 seconds)
+REFUSED Your headphones aren't plugged in. Right-click a song to pick them again
+PASS  refuses when the headphones aren't there
+REFUSED Those headphones have changed. Right-click a song to pick them again
+PASS  refuses outputs that don't exist
+window 1590 27 320 398
+  EARS 0.000 0.000 0.480 0.480 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+PASS  holding the headphone button plays in the headphones only
+PASS  letting go stops it
+{"crates":[{"id":"ALL CRATES/Party","name":"Party","group":"ALL CRATES","n":2,"own":1},{"id":"Weddings/First Dance & More","name":"First Dance & More","group":"Weddings","n":2,"own":1}]}
+app/test/mac-test.sh: line 24:  5937 Terminated: 15          env VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1
+PASS  stays silent until you've picked your headphones
+PASS  Escape in a menu doesn't shut the app
+PASS  right-clicking a song then clicking away doesn't shut the app
+PASS  Escape in the search box doesn't shut the app
+{"version":"1.5.0","songs":4,"live":true,"dir":"keep","sources":["Virtual DJ"],"clean":false,"now":{"a":"Cloud Act","t":"Online & Free","bpm":126,"cam":"8A","time":"21:25","banned":false},"prev":{"a":"Now","t":"Now","bpm":126,"cam":"8A","time":"21:23"},"fit":{"bpm":0,"ok":true},"rate":0,"arc":[3.2,3.2],"played":2,"next":[{"online":false,"keyq":"","k":"bob|samesong","a":"Bob","t":"Same Song","bpm":
+PASS  a SoundCloud song can be set as playing, to practise
+{"crates":[{"id":"ALL CRATES/Party","name":"Party","group":"ALL CRATES","n":2,"own":1},{"id":"Weddings/First Dance & More","name":"First Dance & More","group":"Weddings","n":2,"own":1}]}
+PASS  still running at the end
+PASS  the red button still closes it
+PASS  nothing left running after that
+0 failed

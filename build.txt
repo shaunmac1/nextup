@@ -1,0 +1,19 @@
+Downloading [597455] 
+Downloading [1736696] 
+Downloading [2523128] 
+Downloading [4243448] 
+Downloading [8355724] 
+Downloading [15893057] 
+Downloading [18288114] 
+Downloading [28049049] 
+Downloading [29097625] 
+Downloading [36419632] 
+Downloading [39565243] 
+Downloading [50853639] 
+Downloading [61123086] 
+Downloading [66362717] 
+Decompressing... 
+Extracting... 
+Next Up.app/Contents/MacOS/nextup-engine: replacing existing signature
+-rw-r--r--  1 runner  staff  141681449 Dec 30 21:23 Next-Up-for-Mac.zip
+BUILD OK
