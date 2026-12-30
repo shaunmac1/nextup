@@ -15,17 +15,17 @@ B=$("$A" --listen-test "$C" 1 "$T/m/Fine.wav" -1 | awk '{print $3}'); ok $(pytho
 "$A" --listen-test "$C" 40 "$T/m/Fine.wav" 0; ok $([ $? = 3 ] && echo 1 || echo 0) "refuses outputs that don't exist"
 # the real window
 defaults delete net.stocktap.nextup 2>/dev/null; defaults write net.stocktap.nextup phones "$C"; defaults write net.stocktap.nextup phonesPair -int 1
-env VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1 & sleep 9; W=($(./win)); echo "window ${W[*]}"; screencapture -x "$R/1-window.png"
+env NEXTUP_WHY=1 VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1 & sleep 9; W=($(./win)); echo "window ${W[*]}"; screencapture -x "$R/1-window.png"
 X=$(python3 -c "print(int(${W[0]}+${W[2]}-66))"); Y=$(python3 -c "print(int(${W[1]}+28+78+21))")
 ./ears "$C" 5 > e.txt & sleep .7; cliclick m:$X,$Y w:300 dd:$X,$Y w:2500; screencapture -x "$R/2-listening.png"; cliclick du:$X,$Y; wait %2 2>/dev/null; sleep 3; echo "  $(cat e.txt)"; ok $(only "$(cat e.txt)" 1) "holding the headphone button plays in the headphones only" "$(cat e.txt)"
 ./ears "$C" 2 > e.txt; ok $(quiet "$(cat e.txt)") "letting go stops it" "$(cat e.txt)"
 CX=$(python3 -c "print(int(${W[0]}+${W[2]}/2))"); CY=$(python3 -c "print(int(${W[1]}+28+64))"); cliclick c:$CX,$CY w:1500; screencapture -x "$R/3-crates.png"; cliclick kp:esc w:500
 curl -s "http://127.0.0.1:8797/crates"; echo
 kill %1 2>/dev/null; pkill -x NextUp; sleep 1; defaults delete net.stocktap.nextup phones; defaults write net.stocktap.nextup crate "Weddings/First Dance & More"
-env VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1 & sleep 8; screencapture -x "$R/4-crate-picked.png"
+env NEXTUP_WHY=1 VDJ_HOME=$T/VirtualDJ HOME=$T NEXTUP_MUSIC=$T/Music "$A" > app.log 2>&1 & sleep 8; screencapture -x "$R/4-crate-picked.png"
 ./ears "$C" 4 > e.txt & sleep .5; cliclick dd:$X,$Y w:1500; screencapture -x "$R/5-first-time.png"; cliclick du:$X,$Y kp:esc; sleep 4; ok $(quiet "$(cat e.txt)") "stays silent until you've picked your headphones" "$(cat e.txt)"
 up(){ pgrep -x NextUp >/dev/null && echo 1 || echo 0; }
-ok $(up) "Escape in a menu doesn't shut the app"
+ok $(up) "Escape in a menu doesn't shut the app"; if [ $(up) = 0 ]; then wait %1; echo "ended with $?"; cat app.log; for f in ~/Library/Logs/DiagnosticReports/NextUp*; do echo "$f"; head -c 6000 "$f"; done; fi
 SX=$(python3 -c "print(int(${W[0]}+60))"); SY=$(python3 -c "print(int(${W[1]}+28+39))")
 cliclick c:$SX,$SY w:400 t:zed w:2500; screencapture -x "$R/6-search.png"; cliclick kp:esc w:800 kp:esc w:1500; ok $(up) "Escape in the search box doesn't shut the app"; screencapture -x "$R/7-after-escape.png"
 Y2=$(python3 -c "print($Y+42)"); X2=$(python3 -c "print(int(${W[0]}+60))"); cliclick rc:$X2,$Y2 w:1200; screencapture -x "$R/8-right-click-soundcloud.png"; cliclick t:"I'm playing" w:500 kp:return w:3000; screencapture -x "$R/9-practice.png"
