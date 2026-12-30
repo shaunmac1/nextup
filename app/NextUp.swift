@@ -119,20 +119,23 @@ class Item: NSMenuItem { let f: () -> Void; init(_ t: String, _ f: @escaping () 
 
 class Root: NSView { var lay: () -> Void = {}; override func resizeSubviews(withOldSize o: NSSize) { lay() }; override func draw(_ r: NSRect) { bg.setFill(); r.fill() } }
 
+// Escape normally shuts this kind of window, which would close Next Up mid-set. Here it only clears the search
+final class Win: NSPanel { var esc = {}; override func cancelOperation(_ s: Any?) { esc() } }
 class App: NSObject, NSApplicationDelegate, NSTextFieldDelegate {
-    var win: NSPanel!, root = Root(), engine: Process?, list = List(), scroll = NSScrollView(), now = NSTextField(labelWithString: "Starting…"), foot = NSTextField(labelWithString: HINT), q = NSTextField()
+    var win: Win!, root = Root(), engine: Process?, list = List(), scroll = NSScrollView(), now = NSTextField(labelWithString: "Starting…"), foot = NSTextField(labelWithString: HINT), q = NSTextField()
     var dir = "keep", hidden = false, last = "", fails = 0, busy = false, again = false, flash = Date.distantPast, dirs: [(Flat, String)] = [], gems: Flat!, pin: Flat!
     let ear = Listen(); var armed = 0, crate = UserDefaults.standard.string(forKey: "crate") ?? "", crateBtn: Flat!
     let ses: URLSession = { let c = URLSessionConfiguration.ephemeral; c.timeoutIntervalForRequest = 8; c.connectionProxyDictionary = [:]; return URLSession(configuration: c) }()
     func applicationDidFinishLaunching(_ n: Notification) { menu(); start()
         let s = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
-        win = NSPanel(contentRect: NSRect(x: s.maxX - 330, y: s.maxY - 400, width: 320, height: 370), styleMask: [.titled, .closable, .miniaturizable, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
+        win = Win(contentRect: NSRect(x: s.maxX - 330, y: s.maxY - 400, width: 320, height: 370), styleMask: [.titled, .closable, .miniaturizable, .resizable, .nonactivatingPanel], backing: .buffered, defer: false)
         win.title = "Next Up"; win.hidesOnDeactivate = false; win.isFloatingPanel = true; win.becomesKeyOnlyIfNeeded = true; win.appearance = NSAppearance(named: .darkAqua); win.minSize = NSSize(width: 230, height: 180); win.isReleasedWhenClosed = false; win.isMovableByWindowBackground = false; win.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         for (t, d, tip) in [("Calm", "down", "Bring the energy down"), ("Hold", "keep", "Keep the energy where it is"), ("Lift", "up", "Lift the energy")] { let f = Flat(t, tip); f.on = d == "keep"; f.act = { self.dir = d; self.dirs.forEach { $0.0.on = $0.1 == d }; self.top(); self.tick() }; dirs.append((f, d)); root.addSubview(f) }
         gems = Flat("Gems", "Good songs you own but hardly ever play"); gems.act = { self.hidden.toggle(); self.gems.on = self.hidden; self.top(); self.tick() }
         pin = Flat("On top", "Stay in front of your DJ software"); let on = UserDefaults.standard.object(forKey: "top") as? Bool ?? true; pin.on = on; win.level = on ? .floating : .normal; win.isFloatingPanel = on
         pin.act = { self.pin.on.toggle(); self.win.isFloatingPanel = self.pin.on; self.win.level = self.pin.on ? .floating : .normal; UserDefaults.standard.set(self.pin.on, forKey: "top") }
         for l in [now, foot] { l.textColor = soft; l.lineBreakMode = .byTruncatingTail; root.addSubview(l) }; now.font = .systemFont(ofSize: 12, weight: .medium); foot.font = .systemFont(ofSize: 10); foot.alignment = .center
+        win.esc = { self.win.makeFirstResponder(nil); if !self.q.stringValue.isEmpty { self.q.stringValue = ""; self.top(); self.tick() } }
         q.placeholderString = "Search your library"; q.font = .systemFont(ofSize: 11.5); q.delegate = self; q.focusRingType = .none
         list.act = act; list.say = say; list.listen = { i, down in down ? self.hear(i) : self.hush() }; list.more = extras; scroll.documentView = list; scroll.drawsBackground = true; scroll.backgroundColor = bg; scroll.hasVerticalScroller = true; scroll.scrollerStyle = .overlay; scroll.autohidesScrollers = true
         crateBtn = Flat("", "Pick one of your crates, or use all your music"); crateBtn.act = pickCrate; nameCrate(); [q, gems, pin, scroll, crateBtn].forEach { root.addSubview($0!) }
