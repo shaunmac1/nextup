@@ -1,0 +1,33 @@
+NEXT UP FOR WINDOWS - READ ME FIRST
+
+1. Right-click the zip you downloaded and choose Extract All.
+2. Open the new folder and double-click "Next Up" (not nextup-engine).
+3. If a blue "Windows protected your PC" box comes up, click More info, then Run anyway.
+   (It's free, so it hasn't got a paid Microsoft certificate. It may ask once more
+   the first time you use the desktop icon.)
+4. It puts a Next Up icon on your desktop. Use that from now on.
+5. If Windows asks about network access, Cancel is fine.
+   Allow lets you open it on your phone too.
+
+HOW TO USE IT
+- Play a track in Virtual DJ, Serato or Traktor. Your next songs show up.
+- Drag a song from Next Up onto a deck. Drop it on the part with the song title,
+  not on the jog wheel.
+- Star = save it to a list called "Next Up - Shortlist". X = hide it for tonight.
+- Calm / Hold / Lift changes where the night goes. Gems = good songs you hardly play.
+- Drag the edges to make it as small as you like. It remembers the size and place.
+- "On top" keeps it in front of your DJ software. Click it to turn that off.
+- Right-click a song to copy its name or find the file.
+- Green = in key with what's playing. Red = the keys clash.
+
+For the best picks, let your DJ software analyse your music (BPM and key) first.
+
+Updating? Just open the new one, it replaces the old one itself.
+
+Stuck? Press the Windows key + R, paste this, press Enter, and send us window-log.txt:
+%LOCALAPPDATA%\Next Up
+
+Your library and history stay on your computer.
+
+The first time you open it, it can take a minute. A pink box says "Setting up Next Up". No need to click again.
+If it ever fails, it leaves a file called "Next Up problem" on your Desktop. Send us that and we'll sort it.

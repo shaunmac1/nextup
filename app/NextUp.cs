@@ -1,7 +1,7 @@
 // Next Up for Windows: a small window that stays on top of your DJ software. Drag a song onto a deck.
 using System; using System.Collections; using System.Collections.Generic; using System.Diagnostics; using System.Drawing; using System.Drawing.Drawing2D;
 using System.IO; using System.Net; using System.Reflection; using System.Runtime.InteropServices; using System.Text; using System.Threading; using System.Web.Script.Serialization; using System.Windows.Forms;
-[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.5.0")]
+[assembly: AssemblyTitle("Next Up")] [assembly: AssemblyProduct("Next Up")] [assembly: AssemblyCompany("StockTap")] [assembly: AssemblyVersion("1.4.6.0")]
 [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLink { }
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")] interface IShellLinkW {
   void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder f, int n, IntPtr d, uint fl); void GetIDList(out IntPtr p); void SetIDList(IntPtr p);
@@ -18,7 +18,7 @@ static class Program {
   [DllImport("user32.dll", CharSet = CharSet.Auto)] public static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   public static int SHOW; public const string Port = "8787";
   public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Next Up");
-  public const string Ver = "1.4.5";
+  public const string Ver = "1.4.6";
   // each version gets its own folder, so setting up never has to overwrite a copy that's open or being scanned
   public static string AppDir = Path.Combine(Home, "app-" + Ver), AppExe = Path.Combine(AppDir, "Next Up.exe"), Dir;
   public static void Log(string t) { try { Directory.CreateDirectory(Home); File.AppendAllText(Path.Combine(Home, "window-log.txt"), DateTime.Now.ToString("s") + "  " + t + "\r\n"); } catch { } }
@@ -40,11 +40,17 @@ static class Program {
   static EventWaitHandle Signal() { try { return new EventWaitHandle(false, EventResetMode.AutoReset, "NextUpDJAlive"); } catch (Exception e) { Log("Signal: " + e.Message); return new EventWaitHandle(false, EventResetMode.AutoReset); } }
   static bool Take(Mutex m, int ms) { try { return m.WaitOne(ms); } catch (AbandonedMutexException) { return true; } }
   static void ShowOpenOne() { try { AllowSetForegroundWindow(-1); } catch { } PostMessage((IntPtr)0xffff, SHOW, IntPtr.Zero, IntPtr.Zero); }
+  // An old download opened by mistake must never put Next Up back to the older version
+  static string Newer() { string best = null; Version top = new Version(Ver); try { foreach (string d in Directory.GetDirectories(Home, "app-*")) { Version v; if (!Version.TryParse(Path.GetFileName(d).Substring(4), out v) || v <= top) continue;
+        string x = Path.Combine(d, "Next Up.exe"); if (File.Exists(x) && File.Exists(Path.Combine(d, "nextup-engine.exe"))) { top = v; best = x; } } } catch (Exception e) { Log("Newer: " + e.Message); } return best; }
+  public static bool FromSetup;
   static void Run(bool fromSetup) {
+    FromSetup = fromSetup;
     string me = Path.GetFullPath(Application.ExecutablePath); Dir = Path.GetDirectoryName(me); Log("Opened " + Ver + " from " + Dir + " on " + Environment.OSVersion.Version);
     SHOW = RegisterWindowMessage("NextUpShowWindow"); Alive = Signal();
     bool installed = string.Equals(me, Path.GetFullPath(AppExe), StringComparison.OrdinalIgnoreCase);
     if (!installed) {
+      string newer = Newer(); if (newer != null) try { Log("A newer one is already set up, opening that: " + newer); Process.Start(new ProcessStartInfo(newer) { WorkingDirectory = Path.GetDirectoryName(newer), UseShellExecute = false }); return; } catch (Exception e) { Log("Newer wouldn't open: " + e.Message); }
       if (!File.Exists(Path.Combine(Dir, "nextup-engine.exe"))) { MessageBox.Show("Nearly there. Close this, right-click the zip you downloaded, choose Extract All, then open Next Up from the new folder.", "Next Up"); return; }
       Splash.Open("Setting up Next Up…", "This can take a minute the first time. No need to click again.");
       bool mine; using (var setup = Lock("NextUpDJSetup", out mine)) {
@@ -61,6 +67,16 @@ static class Program {
         Log("A stuck copy was closed"); foreach (Process p in Others()) Kill(p); Take(m, 4000); }
       Stop(); Application.Run(new Win()); GC.KeepAlive(m); }
   }
+  // Old downloads, in Downloads and on the Desktop. A folder only counts if every single file in it is one of ours.
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint f, IntPtr t, out IntPtr path);
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct FileOp { public IntPtr hwnd; public uint func; public string from, to; public ushort flags; public int aborted; public IntPtr map; public string title; }
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperationW(ref FileOp o);
+  static string Downloads() { try { IntPtr p; if (SHGetKnownFolderPath(new Guid("374DE290-123F-4565-9164-39C4925E467B"), 0, IntPtr.Zero, out p) == 0) { string s = Marshal.PtrToStringUni(p); Marshal.FreeCoTaskMem(p); return s; } } catch { } return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"); }
+  static bool Ours(string dir) { bool app = false; foreach (string f in Directory.GetFiles(dir, "*", SearchOption.AllDirectories)) { string n = Path.GetFileName(f).ToLowerInvariant(); if (n == "next up.exe" || n == "nextup.exe" || n == "nextup-engine.exe") app = true; else if (n != "read me first.txt" && n != "desktop.ini") return false; } return app; }
+  public static List<string> OldCopies() { var r = new List<string>(); foreach (string at in new[] { Downloads(), Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) }) try {
+        foreach (string f in Directory.GetFileSystemEntries(at, "Next*Up*for*Windows*")) try { if (!System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(f), @"^Next[ -]Up[ -]for[ -]Windows( ?\(\d+\)| - Copy)?(\.zip)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) continue;
+            if (Directory.Exists(f) ? Ours(f) : f.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) r.Add(f); } catch { } } catch { } return r; }
+  public static bool Bin(IntPtr owner, List<string> l) { if (IntPtr.Size != 8) return false; var o = new FileOp { hwnd = owner, func = 3, from = string.Join("\0", l.ToArray()) + "\0", flags = 0x4454 }; int e = SHFileOperationW(ref o); Log("Old copies to the Recycle Bin: " + l.Count + ", result " + e); return e == 0 && o.aborted == 0; }   // recycle bin, not deleted for good
   static bool Ready(string dir) { try { foreach (string f in new[] { "Next Up.exe", "nextup-engine.exe" }) { string from = f == "Next Up.exe" ? Application.ExecutablePath : Path.Combine(dir, f), to = Path.Combine(AppDir, f); if (!File.Exists(to) || new FileInfo(to).Length != new FileInfo(from).Length) return false; } return true; } catch { return false; } }
   static double Newest() { double s = 1e9; foreach (Process p in Others()) try { s = Math.Min(s, (DateTime.Now - p.StartTime).TotalSeconds); } catch { } return s; }
   static List<Process> Others() { int id = Process.GetCurrentProcess().Id; var r = new List<Process>(); foreach (Process p in Process.GetProcessesByName("Next Up")) if (p.Id != id) r.Add(p); return r; }
@@ -125,8 +141,12 @@ class Win : Form {
     ResizeEnd += delegate { SaveCfg(); };
     FormClosing += delegate { stop = true; SaveCfg(); try { if (engine != null && !engine.HasExited) engine.Kill(); } catch { } };
     Shown += delegate { Program.Log("Window on screen at " + Bounds); Front(); Splash.Done(); try { Program.Alive.Set(); } catch { }
-      new Thread(delegate () { StartEngine(); Loop(); }) { IsBackground = true }.Start(); };
+      new Thread(delegate () { StartEngine(); Loop(); }) { IsBackground = true }.Start(); if (Program.FromSetup) Tidy(); };
   }
+  // Once it's set up the downloads aren't needed, and opening the wrong one is how people end up on an old version
+  void Tidy() { var t = new System.Windows.Forms.Timer { Interval = 5000 }; t.Tick += delegate { t.Dispose(); List<string> l = Program.OldCopies(); Program.Log("Old copies found: " + l.Count); if (l.Count == 0) return;
+      if (MessageBox.Show(this, "Next Up " + Program.Ver + " is ready. From now on, just use the Next Up icon on your desktop.\n\nYou don't need the downloads any more. Move " + (l.Count == 1 ? "it" : "all " + l.Count) + " to the Recycle Bin?\n\n" + string.Join("\n", l.ConvertAll(x => Path.GetFileName(x)).ToArray()), "Next Up", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+      Flash(Program.Bin(Handle, l) ? "Old copies moved to the Recycle Bin" : "Couldn't move them all, you can delete them yourself", Go); }; t.Start(); }
   // comes up in front even if "On top" was switched off last time, so it can't open hidden behind the DJ software
   void Front() { Rectangle wa = Screen.FromControl(this).WorkingArea; if (Rectangle.Intersect(wa, Bounds).Height < Z(120) || Rectangle.Intersect(wa, Bounds).Width < Z(120)) { wa = Screen.PrimaryScreen.WorkingArea; Bounds = new Rectangle(wa.Right - Z(330), wa.Top + Z(20), Z(320), Z(380)); }
     if (!Visible) Show(); if (!TopMost) TopMost = true; try { Program.SetWindowPos(Handle, (IntPtr)(-1), 0, 0, 0, 0, 0x43); Program.SetForegroundWindow(Handle); } catch { } if (!pin.On) { var t = new System.Windows.Forms.Timer { Interval = 4000 }; t.Tick += delegate { t.Dispose(); if (!pin.On) TopMost = false; }; t.Start(); } }
